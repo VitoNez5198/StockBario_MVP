@@ -3,8 +3,8 @@ document.addEventListener("DOMContentLoaded", () => {
     window.lucide.createIcons();
   }
 
-  // 1. Barra de progreso y sombra de navbar al hacer scroll
-  const nav = document.getElementById("land-nav");
+  // 1. Scroll progress bar + Navbar transparente -> blanca
+  const nav = document.getElementById("cw-nav");
   const progressBar = document.getElementById("scroll-progress");
 
   function onScroll() {
@@ -12,12 +12,33 @@ document.addEventListener("DOMContentLoaded", () => {
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
     const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
     if (progressBar) progressBar.style.width = `${pct}%`;
-    if (nav) nav.classList.toggle("scrolled", scrollTop > 12);
+    if (nav) nav.classList.toggle("scrolled", scrollTop > 40);
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // 2. Animaciones de entrada al hacer scroll (IntersectionObserver con escalonado)
+  // 2. Palabra rotatoria en Hero ("ordenado." / "sin mermas." / "al dia.")
+  const rotateEl = document.getElementById("hero-rotate-word");
+  if (rotateEl) {
+    const words = ["ordenado.", "sin mermas.", "al día.", "en control."];
+    let idx = 0;
+    setInterval(() => {
+      rotateEl.classList.add("out");
+      setTimeout(() => {
+        idx = (idx + 1) % words.length;
+        rotateEl.textContent = words[idx];
+        rotateEl.classList.remove("out");
+        rotateEl.classList.add("in");
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            rotateEl.classList.remove("in");
+          });
+        });
+      }, 360);
+    }, 3200);
+  }
+
+  // 3. Animaciones de entrada al hacer scroll
   const reveals = Array.from(document.querySelectorAll(".reveal"));
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver(
@@ -30,150 +51,72 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
     );
     reveals.forEach((el) => io.observe(el));
   } else {
     reveals.forEach((el) => el.classList.add("visible"));
   }
 
-  // 3. Resaltado de seccion activa en navbar
-  const navLinks = Array.from(document.querySelectorAll(".land-nav-links a[href^='#']"));
-  const sections = navLinks
-    .map((a) => document.querySelector(a.getAttribute("href")))
-    .filter(Boolean);
-  if ("IntersectionObserver" in window && sections.length) {
-    const navIo = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const id = `#${entry.target.id}`;
-            navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === id));
-          }
-        });
-      },
-      { rootMargin: "-35% 0px -55% 0px" }
-    );
-    sections.forEach((sec) => navIo.observe(sec));
+  // 4. Carrusel interactivo de 4 etapas
+  const stageCards = Array.from(document.querySelectorAll(".cw-stage-card"));
+  const stageDots = Array.from(document.querySelectorAll(".cw-dot"));
+  let activeStage = 1;
+
+  function setStage(index) {
+    activeStage = (index + stageCards.length) % stageCards.length;
+    stageCards.forEach((c, i) => c.classList.toggle("active", i === activeStage));
+    stageDots.forEach((d, i) => d.classList.toggle("active", i === activeStage));
   }
 
-  // 4. Reloj en vivo del mockup POS del Hero
-  const clockEl = document.getElementById("mock-clock");
-  function updateClock() {
-    if (!clockEl) return;
-    clockEl.textContent = new Intl.DateTimeFormat("es-CL", {
-      timeZone: "America/Santiago",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
-    }).format(new Date());
-  }
-  updateClock();
-  setInterval(updateClock, 1000);
+  stageCards.forEach((card, i) => card.addEventListener("click", () => setStage(i)));
+  stageDots.forEach((dot, i) => dot.addEventListener("click", () => setStage(i)));
+  const prevBtn = document.getElementById("stage-prev");
+  const nextBtn = document.getElementById("stage-next");
+  if (prevBtn) prevBtn.addEventListener("click", () => setStage(activeStage - 1));
+  if (nextBtn) nextBtn.addEventListener("click", () => setStage(activeStage + 1));
 
-  // 5. Mockup POS interactivo en el Hero
-  const mockItemsEl = document.getElementById("mock-items");
-  const mockCountEl = document.getElementById("mock-count");
-  const mockSubEl = document.getElementById("mock-subtotal");
-  const mockIvaEl = document.getElementById("mock-iva");
-  const mockTotalEl = document.getElementById("mock-total");
-  const mockFeedback = document.getElementById("mock-feedback");
-
-  let mockCart = [
-    { id: "leche", name: "Leche Colun Entera 1L", price: 1190, qty: 1, unit: "UN" },
-    { id: "coca", name: "Coca-Cola Sin Azúcar 1.5L", price: 1890, qty: 1, unit: "UN" },
-    { id: "pan", name: "Pan Marraqueta", price: 1950, qty: 1.75, unit: "kg" },
-  ];
+  // 5. Calculadora interactiva de Plan Unico + Ahorro estimado
+  const sliderLocales = document.getElementById("calc-locales");
+  const sliderMerma = document.getElementById("calc-merma");
+  const valLocales = document.getElementById("calc-locales-val");
+  const valMerma = document.getElementById("calc-merma-val");
+  const planPriceEl = document.getElementById("calc-price");
+  const planDescEl = document.getElementById("calc-price-desc");
+  const savingEl = document.getElementById("calc-saving");
 
   function fmtCLP(n) {
     return "$" + Math.round(n).toLocaleString("es-CL");
   }
 
-  function renderMockCart(pulse = false) {
-    if (!mockItemsEl) return;
-    let total = 0;
-    let count = 0;
-    mockItemsEl.innerHTML = mockCart
-      .map((item) => {
-        const sub = Math.round(item.price * item.qty);
-        total += sub;
-        count += item.unit === "kg" ? 1 : item.qty;
-        const qtyTxt = item.unit === "kg" ? `${item.qty} kg` : `${item.qty}`;
-        return `
-          <div class="mock-item-row">
-            <div>
-              <strong>${item.name}</strong>
-              <small>${qtyTxt} × ${fmtCLP(item.price)}</small>
-            </div>
-            <span class="mono" style="font-weight:700;">${fmtCLP(sub)}</span>
-          </div>`;
-      })
-      .join("");
+  function updateCalc() {
+    if (!sliderLocales || !sliderMerma) return;
+    const locales = Number(sliderLocales.value);
+    const merma = Number(sliderMerma.value);
+    const precio = 14990 + (locales - 1) * 9990;
+    const ahorroMensual = Math.round(merma * 0.75) * locales;
 
-    const iva = Math.round(total - total / 1.19);
-    mockCountEl.textContent = `${count} items`;
-    mockSubEl.textContent = fmtCLP(total);
-    mockIvaEl.textContent = fmtCLP(iva);
-    mockTotalEl.textContent = fmtCLP(total);
-
-    if (pulse) {
-      mockTotalEl.classList.add("pulse");
-      setTimeout(() => mockTotalEl.classList.remove("pulse"), 280);
-    }
-  }
-  renderMockCart();
-
-  document.querySelectorAll("[data-mock-add]").forEach((tile) => {
-    tile.addEventListener("click", () => {
-      const id = tile.dataset.mockAdd;
-      const name = tile.dataset.mockName;
-      const price = Number(tile.dataset.mockPrice);
-      const unit = tile.dataset.mockUnit || "UN";
-      const step = unit === "kg" ? 0.5 : 1;
-      const existing = mockCart.find((i) => i.id === id);
-      if (existing) {
-        existing.qty = Math.round((existing.qty + step) * 100) / 100;
-      } else {
-        mockCart.push({ id, name, price, qty: step, unit });
-      }
-      if (mockFeedback) mockFeedback.style.display = "none";
-      renderMockCart(true);
-    });
-  });
-
-  document.querySelectorAll(".mock-pay-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".mock-pay-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-    });
-  });
-
-  document.querySelectorAll(".mock-bill-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".mock-bill-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-    });
-  });
-
-  const btnMockCharge = document.getElementById("btn-mock-charge");
-  if (btnMockCharge && mockFeedback) {
-    btnMockCharge.addEventListener("click", () => {
-      mockFeedback.textContent = "Venta cobrada en 4,2s · Ticket 80mm listo";
-      mockFeedback.style.display = "block";
-    });
+    valLocales.textContent = locales === 1 ? "1 local" : `${locales} locales`;
+    valMerma.textContent = fmtCLP(merma);
+    planPriceEl.textContent = fmtCLP(precio);
+    planDescEl.textContent =
+      locales === 1
+        ? "1 local incluido · IVA incluido · 30 días gratis"
+        : `1 local base + ${locales - 1} sucursal(es) extra · 30 días gratis`;
+    savingEl.innerHTML = `Con alertas FEFO y ofertas rápidas podrías recuperar aprox. <strong>${fmtCLP(ahorroMensual)}/mes</strong> en merma.`;
   }
 
-  // 6. Micro-interaccion boton oferta rapida en seccion Dolores
-  const btnDemoOferta = document.getElementById("btn-demo-oferta");
-  if (btnDemoOferta) {
-    btnDemoOferta.addEventListener("click", () => {
-      const active = btnDemoOferta.classList.toggle("done");
-      btnDemoOferta.textContent = active ? "✓ Oferta activa en POS ($290)" : "Rebajar a $290";
-    });
+  if (sliderLocales && sliderMerma) {
+    sliderLocales.addEventListener("input", updateCalc);
+    sliderMerma.addEventListener("input", updateCalc);
+    updateCalc();
   }
 
-  // 7. Acordeon FAQ suave
+  document.querySelectorAll(".cw-chip-opt").forEach((btn) => {
+    btn.addEventListener("click", () => btn.classList.toggle("active"));
+  });
+
+  // 6. Acordeon FAQ suave
   document.querySelectorAll(".faq-q").forEach((btn) => {
     btn.addEventListener("click", () => {
       const item = btn.closest(".faq-item");

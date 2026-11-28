@@ -699,6 +699,24 @@
     }
     document.addEventListener("fullscreenchange", sincronizarFullscreenUI);
 
+    function procesarCodigoEscaneado(codigo) {
+      const q = (codigo || "").trim().toLowerCase();
+      if (!q) return false;
+      const exacto = productos.find(
+        (p) => p.codigo_barras && p.codigo_barras.toLowerCase() === q
+      );
+      if (!exacto) {
+        window.StockBarrio.showToast(`Codigo no encontrado: ${codigo}`, "warn");
+        return false;
+      }
+      if (exacto.unidad === "KG") {
+        abrirModalCantidad(exacto);
+      } else {
+        agregarRapido(exacto, 1);
+      }
+      return true;
+    }
+
     // Buscador y lector USB
     searchInput.addEventListener("input", renderProductos);
     searchInput.addEventListener("keydown", (e) => {
@@ -710,7 +728,9 @@
         (p) => p.codigo_barras && p.codigo_barras.toLowerCase() === q
       );
       if (exacto) {
-        abrirModalCantidad(exacto);
+        procesarCodigoEscaneado(q);
+        searchInput.value = "";
+        renderProductos();
         return;
       }
       const filtrados = filtrarProductos();
@@ -1084,7 +1104,9 @@
       }
     });
 
-    // Atajos globales
+    // Atajos globales y lector USB
+    let scanBuffer = "";
+    let scanLastTime = 0;
     document.addEventListener("keydown", (e) => {
       if (e.key === "F1") {
         e.preventDefault();
@@ -1118,6 +1140,7 @@
 
       const algunModalAbierto =
         (modalTicket && modalTicket.classList.contains("open")) ||
+        (modalPosOferta && modalPosOferta.classList.contains("open")) ||
         modalCantidad.classList.contains("open") ||
         modalAtajos.classList.contains("open") ||
         modalCaja.classList.contains("open") ||
@@ -1126,6 +1149,26 @@
 
       const tag = document.activeElement ? document.activeElement.tagName : "";
       const escribiendo = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+      // Captura global de lector de codigo de barras USB sin apretar F2
+      if (!escribiendo && panelMeson.style.display !== "none") {
+        const ahora = Date.now();
+        if (e.key === "Enter" && scanBuffer.length >= 4 && ahora - scanLastTime < 250) {
+          e.preventDefault();
+          const code = scanBuffer;
+          scanBuffer = "";
+          procesarCodigoEscaneado(code);
+          return;
+        }
+        if (e.key.length === 1 && !e.ctrlKey && !e.altKey && !e.metaKey && e.key !== "/") {
+          if (ahora - scanLastTime > 120) {
+            scanBuffer = "";
+          }
+          scanBuffer += e.key;
+          scanLastTime = ahora;
+          return;
+        }
+      }
 
       if (e.key === "F2" || (!escribiendo && e.key === "/")) {
         e.preventDefault();
@@ -1152,7 +1195,7 @@
         return;
       }
 
-      if ((e.altKey && ["1", "2", "3", "4"].includes(e.key)) || (!escribiendo && ["1", "2", "3", "4"].includes(e.key))) {
+      if (e.altKey && ["1", "2", "3", "4"].includes(e.key)) {
         if (panelMeson.style.display !== "none") {
           e.preventDefault();
           if (e.key === "1") setMetodoPago("EFECTIVO");

@@ -3,166 +3,243 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cuenta - StockBarrio</title>
+  <title>Acceso - StockBarrio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Inter:wght@400;500;600&family=Outfit:ital,wght@0,500;0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/base.css?v=5">
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <script src="/static/js/ui.js?v=4" defer></script>
   <style>
-    .cuenta-shell {
+    :root {
+      --cw-grad: linear-gradient(90deg, #1d4ed8 0%, #0891b2 55%, #06b6d4 100%);
+      --cw-cyan: #14d3d9;
+    }
+    .cuenta-split {
       min-height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    }
+    @media (max-width: 920px) {
+      .cuenta-split {
+        grid-template-columns: 1fr;
+      }
+    }
+    /* Panel izquierdo editorial oscuro con fotografia real */
+    .cuenta-left {
+      position: relative;
+      padding: 36px 48px;
+      color: #ffffff;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
       background:
-        radial-gradient(620px 360px at 14% 18%, rgba(37, 99, 235, 0.08), transparent 70%),
-        var(--bg);
+        linear-gradient(150deg, rgba(4, 13, 33, 0.94) 0%, rgba(7, 22, 51, 0.86) 55%, rgba(6, 37, 89, 0.82) 100%),
+        url("/static/img/landing/hero-store.jpg") center / cover no-repeat;
     }
-    .cuenta-topbar {
-      max-width: 1120px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 18px 24px;
+    @media (max-width: 920px) {
+      .cuenta-left {
+        padding: 28px 24px;
+      }
+    }
+    .cuenta-left-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
     }
-    .cuenta-brand {
+    .cw-brand {
       display: inline-flex;
       align-items: center;
       gap: 10px;
       text-decoration: none;
-      color: var(--text);
+      color: #ffffff;
     }
-    .cuenta-brand strong {
+    .cw-brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--cw-grad);
+      color: #ffffff;
       font-family: "Outfit", sans-serif;
-      font-size: 18px;
+      font-weight: 700;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+    }
+    .cw-brand-name {
+      font-family: "Outfit", sans-serif;
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: -0.02em;
     }
-    .cuenta-main {
-      flex: 1;
-      max-width: 1120px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 20px 24px 40px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 440px);
-      gap: 48px;
+    .cw-back-pill {
+      display: inline-flex;
       align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      backdrop-filter: blur(8px);
+      transition: background 0.18s ease, border-color 0.18s ease;
     }
-    @media (max-width: 900px) {
-      .cuenta-main {
-        grid-template-columns: 1fr;
-        gap: 28px;
-        padding-top: 8px;
-      }
-      .cuenta-info {
-        order: 2;
-      }
+    .cw-back-pill:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.42);
     }
-    .cuenta-eyebrow {
+    .cw-back-pill svg { width: 14px; height: 14px; }
+
+    .cuenta-left-body {
+      max-width: 470px;
+    }
+    .cw-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 5px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      background: var(--brand-soft);
-      border: 1px solid var(--brand-border);
-      color: var(--brand-soft-text);
-      font-family: "Space Grotesk", "Outfit", sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(241, 245, 249, 0.94);
     }
-    .cuenta-title {
+    .cw-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--cw-cyan);
+      box-shadow: 0 0 8px var(--cw-cyan);
+    }
+    .cuenta-headline {
       font-family: "Outfit", sans-serif;
-      font-size: clamp(28px, 3.4vw, 38px);
+      font-size: clamp(30px, 3.4vw, 44px);
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.08;
       letter-spacing: -0.025em;
-      color: var(--text);
+      margin-top: 18px;
+    }
+    .cuenta-headline span {
+      display: block;
+      font-style: italic;
+      background: linear-gradient(90deg, #38bdf8 0%, #14d3d9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .cuenta-lead {
       margin-top: 14px;
+      font-size: 15px;
+      color: rgba(226, 232, 240, 0.85);
+      line-height: 1.6;
     }
-    .cuenta-sub {
-      font-size: 15.5px;
-      color: var(--text-muted);
-      margin-top: 12px;
-      max-width: 480px;
-      line-height: 1.55;
-    }
-    .cuenta-benefits {
+    .cw-glass-list {
       list-style: none;
-      margin-top: 24px;
+      margin-top: 26px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
-    .cuenta-benefits li {
+    .cw-glass-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 12px;
     }
-    .cuenta-benefit-ico {
-      width: 36px;
-      height: 36px;
+    .cw-glass-ico {
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
-      background: var(--brand-soft);
-      border: 1px solid var(--brand-border);
-      color: var(--brand-soft-text);
+      background: rgba(20, 211, 217, 0.14);
+      border: 1px solid rgba(20, 211, 217, 0.28);
+      color: var(--cw-cyan);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .cuenta-benefit-ico svg {
-      width: 17px;
-      height: 17px;
-    }
-    .cuenta-benefits div strong {
+    .cw-glass-ico svg { width: 16px; height: 16px; }
+    .cw-glass-item strong {
       display: block;
-      font-size: 14px;
-      color: var(--text);
+      font-size: 13.5px;
+      color: #ffffff;
     }
-    .cuenta-benefits div span {
+    .cw-glass-item small {
       display: block;
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 1px;
+      font-size: 12px;
+      color: rgba(203, 213, 225, 0.82);
     }
-    .cuenta-trust-box {
-      margin-top: 24px;
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: inline-flex;
+    .cuenta-left-foot {
+      display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 12.5px;
-      color: var(--text-muted);
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: rgba(203, 213, 225, 0.72);
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
-    .cuenta-trust-box svg {
-      width: 16px;
-      height: 16px;
-      color: var(--brand);
-      flex-shrink: 0;
+    .cuenta-left-foot a {
+      color: rgba(226, 232, 240, 0.85);
+      text-decoration: none;
+    }
+    .cuenta-left-foot a:hover { color: var(--cw-cyan); }
+
+    /* Panel derecho limpio y enfocado en el acceso */
+    .cuenta-right {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 24px;
+      background: var(--bg);
+    }
+    .cuenta-theme-btn {
+      position: absolute;
+      top: 22px;
+      right: 22px;
     }
     .auth-card {
       width: 100%;
+      max-width: 420px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px;
-      box-shadow: var(--shadow-md);
-      animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 18px;
+      padding: 30px;
+      box-shadow: 0 18px 40px rgba(7, 22, 51, 0.08);
+      animation: fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(12px); }
+      from { opacity: 0; transform: translateY(14px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+    .auth-card-head {
+      margin-bottom: 18px;
+    }
+    .auth-card-head h2 {
+      font-family: "Outfit", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .auth-card-head p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
     }
     .auth-tabs {
       display: grid;
@@ -170,7 +247,7 @@
       gap: 4px;
       background: var(--surface-subtle);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 999px;
       padding: 4px;
       margin-bottom: 20px;
     }
@@ -178,156 +255,172 @@
       border: none;
       background: transparent;
       color: var(--text-muted);
-      font-family: inherit;
+      font-family: "Outfit", sans-serif;
       font-size: 13.5px;
       font-weight: 600;
       padding: 8px 10px;
-      border-radius: 5px;
+      border-radius: 999px;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: background 0.16s ease, color 0.16s ease;
     }
     .auth-tab.active {
-      background: var(--brand);
-      color: var(--brand-ink);
+      background: var(--cw-grad);
+      color: #ffffff;
     }
+    .auth-submit-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: none;
+      background: var(--cw-grad);
+      color: #ffffff;
+      font-family: "Outfit", sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(6, 182, 212, 0.28);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+    .auth-submit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(6, 182, 212, 0.36);
+    }
+    .auth-submit-btn svg { width: 15px; height: 15px; }
     .auth-note {
-      margin-top: 16px;
-      padding-top: 12px;
+      margin-top: 18px;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
       font-size: 12px;
       color: var(--text-muted);
-      line-height: 1.45;
-    }
-    .cuenta-footer {
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      padding: 16px 24px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-    }
-    .cuenta-footer-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
-  <div class="cuenta-shell">
-    <header class="cuenta-topbar">
-      <a href="/inicio" class="cuenta-brand">
-        <span class="brand-icon" style="width:36px; height:36px; font-size:14px;">SB</span>
-        <strong>StockBarrio</strong>
-      </a>
-
-      <div style="display:flex; align-items:center; gap:10px;">
-        <a href="/inicio" class="btn btn-secondary" style="padding:7px 12px; font-size:13px;">
+  <div class="cuenta-split">
+    <!-- Panel izquierdo editorial -->
+    <aside class="cuenta-left">
+      <div class="cuenta-left-top">
+        <a href="/inicio" class="cw-brand">
+          <span class="cw-brand-mark">SB</span>
+          <span class="cw-brand-name">StockBarrio</span>
+        </a>
+        <a href="/inicio" class="cw-back-pill">
           <i data-lucide="arrow-left"></i>
           Volver al inicio
         </a>
-        <button type="button" id="theme-toggle" class="btn-icon" title="Cambiar tema">
-          <span data-icon="moon"><i data-lucide="moon"></i></span>
-          <span data-icon="sun" style="display:none;"><i data-lucide="sun"></i></span>
-        </button>
       </div>
-    </header>
 
-    <main class="cuenta-main">
-      <div class="cuenta-info">
-        <span class="cuenta-eyebrow">30 dias gratis sin tarjeta</span>
-        <h1 class="cuenta-title">Ordena tu almacen y vende en menos de 10 segundos.</h1>
-        <p class="cuenta-sub">
-          Accede a tus locales desde una sola cuenta maestra. Controla caja, vencimientos FEFO, ofertas, fiados y pedidos por WhatsApp.
+      <div class="cuenta-left-body">
+        <span class="cw-pill">
+          <span class="cw-pill-dot"></span>
+          30 días gratis · Sin tarjeta de crédito
+        </span>
+
+        <h1 class="cuenta-headline">
+          Tu almacén,
+          <span>listo en minutos.</span>
+        </h1>
+
+        <p class="cuenta-lead">
+          Administra uno o más locales desde una sola cuenta maestra. Al vincular este computador, tu caja queda recordada automáticamente.
         </p>
 
-        <ul class="cuenta-benefits">
-          <li>
-            <span class="cuenta-benefit-ico"><i data-lucide="zap"></i></span>
+        <ul class="cw-glass-list">
+          <li class="cw-glass-item">
+            <span class="cw-glass-ico"><i data-lucide="scan-barcode"></i></span>
             <div>
-              <strong>POS rapido con lector USB y ticket 80mm</strong>
-              <span>Atiende sin trabas con atajos de teclado y billetes rapidos.</span>
+              <strong>POS rápido y lector USB directo</strong>
+              <small>Escanea sin apretar F2, suma +1 al instante e imprime en 80mm.</small>
             </div>
           </li>
-          <li>
-            <span class="cuenta-benefit-ico"><i data-lucide="shield-check"></i></span>
+          <li class="cw-glass-item">
+            <span class="cw-glass-ico"><i data-lucide="shield-check"></i></span>
             <div>
-              <strong>Semaforo FEFO y ofertas en 1 clic</strong>
-              <span>Evita perder mercaderia por vencimiento y recupera tu costo a tiempo.</span>
+              <strong>Semáforo FEFO y ofertas en 1 clic</strong>
+              <small>Evita mermas por vencimiento y recupera el costo antes de caducar.</small>
             </div>
           </li>
-          <li>
-            <span class="cuenta-benefit-ico"><i data-lucide="monitor-check"></i></span>
+          <li class="cw-glass-item">
+            <span class="cw-glass-ico"><i data-lucide="monitor-check"></i></span>
             <div>
-              <strong>Reconocimiento automatico del equipo</strong>
-              <span>Al elegir tu local, el PC lo recuerda hasta 180 dias incluso tras cortes de luz.</span>
+              <strong>Continúa tras reinicios o cortes de luz</strong>
+              <small>Tu equipo recuerda el local vinculado por 180 días para operar con PIN.</small>
             </div>
           </li>
         </ul>
-
-        <div class="cuenta-trust-box">
-          <i data-lucide="store"></i>
-          <span>100% web · Multi-local · Reportes en Excel (.xlsx)</span>
-        </div>
       </div>
 
+      <footer class="cuenta-left-foot">
+        <span>© 2026 StockBarrio · Chile</span>
+        <div style="display:flex; gap:16px;">
+          <a href="/inicio#precio">Plan único</a>
+          <a href="/inicio#faq">Preguntas frecuentes</a>
+        </div>
+      </footer>
+    </aside>
+
+    <!-- Panel derecho formulario -->
+    <main class="cuenta-right">
+      <button type="button" id="theme-toggle" class="btn-icon cuenta-theme-btn" title="Cambiar tema">
+        <span data-icon="moon"><i data-lucide="moon"></i></span>
+        <span data-icon="sun" style="display:none;"><i data-lucide="sun"></i></span>
+      </button>
+
       <section class="auth-card">
+        <div class="auth-card-head">
+          <h2 id="auth-card-title">Bienvenido de vuelta</h2>
+          <p id="auth-card-sub">Ingresa con tu cuenta para abrir tus locales.</p>
+        </div>
+
         <div class="auth-tabs" role="tablist">
-          <button type="button" class="auth-tab active" data-auth-tab="login">Iniciar sesion</button>
+          <button type="button" class="auth-tab active" data-auth-tab="login">Iniciar sesión</button>
           <button type="button" class="auth-tab" data-auth-tab="registro">Crear cuenta</button>
         </div>
 
         <form id="form-cuenta-login">
           <div class="form-group">
-            <label class="form-label" for="login-email">Correo electronico</label>
+            <label class="form-label" for="login-email">Correo electrónico</label>
             <input class="form-input" id="login-email" type="email" required autocomplete="email" placeholder="nombre@correo.cl">
           </div>
           <div class="form-group">
-            <label class="form-label" for="login-pass">Contrasena</label>
-            <input class="form-input" id="login-pass" type="password" required autocomplete="current-password" placeholder="Tu contrasena">
+            <label class="form-label" for="login-pass">Contraseña</label>
+            <input class="form-input" id="login-pass" type="password" required autocomplete="current-password" placeholder="Tu contraseña">
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;">
+          <button type="submit" class="auth-submit-btn">
             Entrar a mis locales
+            <i data-lucide="arrow-right"></i>
           </button>
         </form>
 
         <form id="form-cuenta-registro" style="display:none;">
           <div class="form-group">
             <label class="form-label" for="reg-nombre">Tu nombre</label>
-            <input class="form-input" id="reg-nombre" type="text" required minlength="2" maxlength="120" placeholder="Ej: Maria Gonzalez">
+            <input class="form-input" id="reg-nombre" type="text" required minlength="2" maxlength="120" placeholder="Ej: María González">
           </div>
           <div class="form-group">
-            <label class="form-label" for="reg-email">Correo electronico</label>
+            <label class="form-label" for="reg-email">Correo electrónico</label>
             <input class="form-input" id="reg-email" type="email" required autocomplete="email" placeholder="nombre@correo.cl">
           </div>
           <div class="form-group">
-            <label class="form-label" for="reg-pass">Contrasena (min. 6 caracteres)</label>
-            <input class="form-input" id="reg-pass" type="password" required minlength="6" autocomplete="new-password" placeholder="Elige una contrasena">
+            <label class="form-label" for="reg-pass">Contraseña (mín. 6 caracteres)</label>
+            <input class="form-input" id="reg-pass" type="password" required minlength="6" autocomplete="new-password" placeholder="Elige una contraseña">
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;">
+          <button type="submit" class="auth-submit-btn">
             Crear cuenta gratis
+            <i data-lucide="arrow-right"></i>
           </button>
         </form>
 
         <p class="auth-note">
-          Al ingresar y seleccionar un local, este equipo quedara vinculado automaticamente para operar por PIN sin pedir tu contrasena en cada turno.
+          Al seleccionar un local, este equipo quedará vinculado automáticamente para que tus cajeros operen por PIN sin pedir tu contraseña.
         </p>
       </section>
     </main>
-
-    <footer class="cuenta-footer">
-      <div class="cuenta-footer-inner">
-        <span>StockBarrio · POS e Inventario para almacenes de barrio</span>
-        <div style="display:flex; gap:16px;">
-          <a href="/inicio" style="color:var(--text-muted); text-decoration:none;">Inicio</a>
-          <a href="/inicio#precios" style="color:var(--text-muted); text-decoration:none;">Precio</a>
-          <a href="/inicio#faq" style="color:var(--text-muted); text-decoration:none;">Preguntas frecuentes</a>
-        </div>
-      </div>
-    </footer>
   </div>
 
   <div id="toast-container" class="toast-container"></div>
@@ -338,11 +431,18 @@
       const tabs = Array.from(document.querySelectorAll("[data-auth-tab]"));
       const formLogin = document.getElementById("form-cuenta-login");
       const formReg = document.getElementById("form-cuenta-registro");
+      const titleEl = document.getElementById("auth-card-title");
+      const subEl = document.getElementById("auth-card-sub");
 
       function activarTab(mode) {
         tabs.forEach((b) => b.classList.toggle("active", b.dataset.authTab === mode));
-        formLogin.style.display = mode === "login" ? "block" : "none";
-        formReg.style.display = mode === "registro" ? "block" : "none";
+        const esLogin = mode === "login";
+        formLogin.style.display = esLogin ? "block" : "none";
+        formReg.style.display = esLogin ? "none" : "block";
+        titleEl.textContent = esLogin ? "Bienvenido de vuelta" : "Crea tu cuenta gratis";
+        subEl.textContent = esLogin
+          ? "Ingresa con tu cuenta para abrir tus locales."
+          : "Empieza tus 30 días gratis sin tarjeta de crédito.";
       }
 
       tabs.forEach((btn) => {
