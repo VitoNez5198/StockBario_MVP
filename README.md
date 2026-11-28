@@ -20,8 +20,8 @@ Plataforma web de gestión comercial, control de inventario y Punto de Venta (PO
 
 ## Estado actual del MVP
 
-- **Completado:** Autenticación por PIN y roles (`ADMIN`/`CAJERO`), gestión de usuarios, despliegue PostgreSQL en Render, **Punto de Venta (`/pos`)** con comprobante 80mm y cobro Fiado (`Alt+4`), **Inventario (`/inventario`)** con semáforo, tandas opcionales FEFO y trazabilidad de mermas/ajustes, **Ofertas rápidas** (precio oferta, `-10%`/`-20%`/`-30%` y vigencia opcional en Inventario y POS solo para `ADMIN`), **Libreta de Fiados (`/fiados`)** con cuentas corrientes, cupos, abonos e historial por cliente, **Compras Sugeridas WhatsApp (`/compras`)** con acordeón por distribuidora, buscador y gestión de proveedores, **Caja y Arqueo Z (`/caja`)** con efectivo esperado en vivo e historial de cierres, y **sistema visual unificado** (paleta clara/oscura y menú lateral único en todas las vistas).
-- **Pendiente (Sprint 2 y 3):** Rediseño de `/pos`, Panel de Resumen diario (`/`) y Reportes Analíticos (`/reportes`).
+- **Completado:** Autenticación por PIN y roles (`ADMIN`/`CAJERO`), gestión de usuarios, despliegue PostgreSQL en Render, **Punto de Venta (`/pos`)** rediseñado (categorías horizontales con conteo, botones rápidos `+1`/`+2`, billetes rápidos, cobro Fiado `Alt+4`, comprobante 80mm y paleta cobalto), **Inventario (`/inventario`)** con semáforo, tandas opcionales FEFO y trazabilidad de mermas/ajustes, **Ofertas rápidas** (precio oferta, `-10%`/`-20%`/`-30%` y vigencia opcional en Inventario y POS solo para `ADMIN`), **Libreta de Fiados (`/fiados`)** con cuentas corrientes, cupos, abonos e historial por cliente, **Compras Sugeridas WhatsApp (`/compras`)** con acordeón por distribuidora, buscador y gestión de proveedores, **Caja y Arqueo Z (`/caja`)** con efectivo esperado en vivo e historial de cierres, y **sistema visual unificado** (paleta clara/oscura y menú lateral único en todas las vistas).
+- **Pendiente (Sprint 2 y 3):** Panel de Resumen diario (`/`) con métricas reales y Reportes Analíticos (`/reportes`).
 
 ---
 

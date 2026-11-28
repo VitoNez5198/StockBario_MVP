@@ -1,21 +1,21 @@
 /* Diseno POS StockBarrio - Basado en Figma (Modo claro por defecto + oscuro Figma) */
 
 :root {
-  --pos-canvas: #f3f5f8;
+  --pos-canvas: #f8fafc;
   --pos-rail: #0f172a;
   --pos-rail-ink: #d8e3fb;
   --pos-rail-active: #1e293b;
   --pos-panel: #ffffff;
   --pos-panel-alt: #f1f5f9;
   --pos-card-hover: #f8fafc;
-  --pos-border: #dbe2ea;
+  --pos-border: #e2e8f0;
   --pos-dash: #cbd5e1;
 
   --pos-text: #0f172a;
   --pos-muted: #64748b;
 
-  --pos-accent: #059669;
-  --pos-accent-hover: #047857;
+  --pos-accent: #2563eb;
+  --pos-accent-hover: #1d4ed8;
   --pos-accent-ink: #ffffff;
 
   --pos-expired-border: #fca5a5;
@@ -31,26 +31,26 @@
 }
 
 [data-theme="dark"] {
-  --pos-canvas: #081425;
+  --pos-canvas: #0b1120;
   --pos-rail: #040e1f;
   --pos-rail-ink: #d8e3fb;
   --pos-rail-active: #152031;
-  --pos-panel: #152031;
-  --pos-panel-alt: #1f2a3c;
-  --pos-card-hover: #182538;
-  --pos-border: #263143;
-  --pos-dash: #3c475a;
+  --pos-panel: #111827;
+  --pos-panel-alt: #1e293b;
+  --pos-card-hover: #172033;
+  --pos-border: #1e293b;
+  --pos-dash: #334155;
 
-  --pos-text: #d8e3fb;
-  --pos-muted: #8691a7;
+  --pos-text: #f1f5f9;
+  --pos-muted: #94a3b8;
 
-  --pos-accent: #68dba9;
-  --pos-accent-hover: #54c997;
-  --pos-accent-ink: #003825;
+  --pos-accent: #3b82f6;
+  --pos-accent-hover: #2563eb;
+  --pos-accent-ink: #ffffff;
 
-  --pos-expired-border: #ffb3ad;
-  --pos-expired-bg: #930013;
-  --pos-expired-ink: #ffdad7;
+  --pos-expired-border: #f87171;
+  --pos-expired-bg: #991b1b;
+  --pos-expired-ink: #fee2e2;
 
   --pos-warn-bg: rgba(217, 119, 6, 0.22);
   --pos-warn-ink: #fcd34d;
@@ -132,7 +132,33 @@ body.pos-fullscreen .sidebar {
 }
 
 .pos-tab svg { width: 15px; height: 15px; }
-.pos-tab.active { background: var(--pos-text); color: var(--pos-panel); }
+.pos-tab.active { background: var(--pos-accent); color: var(--pos-accent-ink); }
+
+.pos-caja-chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--pos-muted);
+  background: var(--pos-panel);
+  border: 1px solid var(--pos-border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.pos-open-caja-btn {
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  background: var(--pos-accent);
+  color: var(--pos-accent-ink);
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pos-open-caja-btn:hover { background: var(--pos-accent-hover); }
 
 .auto-print-row {
   display: flex;
@@ -151,89 +177,55 @@ body.pos-fullscreen .sidebar {
   cursor: pointer;
 }
 
-/* 2. Sidebar de categorias (176px) */
-.pos-cats {
-  width: 176px;
-  flex-shrink: 0;
-  background: var(--pos-panel);
-  border-right: 1px solid var(--pos-border);
-  padding: 12px;
+/* 2. Categorias horizontales estilo Figma */
+.cats-pills {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.cats-header {
-  border-bottom: 1px solid var(--pos-border);
-  padding-bottom: 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.cats-title {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 26px;
-  letter-spacing: -0.2px;
-  color: var(--pos-text);
-}
-
-.cats-meta {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--pos-muted);
-}
-
-.cats-open-btn {
-  margin-top: 6px;
-  width: 100%;
-  padding: 7px 10px;
-  border-radius: 5px;
-  border: none;
-  background: var(--pos-accent);
-  color: var(--pos-accent-ink);
-  font-family: var(--font-display);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.cats-open-btn:hover { background: var(--pos-accent-hover); }
-
-.cats-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  overflow-y: auto;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .cat-tab {
-  width: 100%;
-  text-align: left;
-  padding: 9px 13px;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
   border: 1px solid var(--pos-border);
   background: var(--pos-panel);
   color: var(--pos-text);
   font-family: var(--font-body);
   font-size: 13px;
+  font-weight: 500;
   line-height: 18px;
   cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .cat-tab:hover:not(.active) {
   background: var(--pos-panel-alt);
+  border-color: var(--pos-dash);
 }
 
 .cat-tab.active {
-  background: var(--pos-text);
-  border-color: var(--pos-text);
-  color: var(--pos-panel);
-  font-weight: 500;
+  background: var(--pos-accent);
+  border-color: var(--pos-accent);
+  color: var(--pos-accent-ink);
+  font-weight: 600;
+}
+
+.cat-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--pos-panel-alt);
+  color: var(--pos-muted);
+}
+
+.cat-tab.active .cat-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--pos-accent-ink);
 }
 
 /* 3. Zona central */
@@ -440,6 +432,35 @@ body.pos-fullscreen .sidebar {
 .pos-offer-btn.active:hover {
   background: var(--brand-hover, #1d4ed8);
   border-color: var(--brand-hover, #1d4ed8);
+}
+
+.product-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.pos-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--pos-border);
+  background: var(--pos-panel-alt);
+  color: var(--pos-text);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.pos-quick-btn:hover {
+  background: var(--pos-accent);
+  border-color: var(--pos-accent);
+  color: var(--pos-accent-ink);
 }
 
 .tag-oferta {
@@ -876,9 +897,52 @@ body.pos-fullscreen .sidebar {
 .cash-dock {
   border-top: 1px solid var(--pos-border);
   padding-top: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cash-inputs-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
+}
+
+.cash-bills-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.cash-bill-btn {
+  padding: 5px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--pos-border);
+  background: var(--pos-panel-alt);
+  color: var(--pos-text);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.cash-bill-btn:hover {
+  border-color: var(--pos-accent);
+  background: var(--brand-soft, #dbeafe);
+  color: var(--brand-soft-text, #1d4ed8);
+}
+
+.cash-bill-btn.exact {
+  background: var(--brand-soft, #dbeafe);
+  border-color: var(--brand-border, #bfdbfe);
+  color: var(--brand-soft-text, #1d4ed8);
+}
+
+.cash-bill-btn.exact:hover {
+  background: var(--pos-accent);
+  border-color: var(--pos-accent);
+  color: var(--pos-accent-ink);
 }
 
 .cash-field-label {

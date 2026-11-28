@@ -125,13 +125,21 @@
     function actualizarEstadoCaja(caja) {
       cajaAbierta = caja;
       if (btnAbrirCaja) {
-        btnAbrirCaja.style.display = caja ? "none" : "block";
+        btnAbrirCaja.style.display = caja ? "none" : "inline-flex";
       }
       if (cajaStatusText) {
         const partes = cajaStatusText.textContent.split("·");
         const nombreUsuario = partes.length > 1 ? partes[1].trim() : "";
         const etiquetaCaja = caja ? `Caja #${caja.id}` : "Caja sin abrir";
         cajaStatusText.textContent = nombreUsuario ? `${etiquetaCaja} · ${nombreUsuario}` : etiquetaCaja;
+      }
+      const sidebarCajaBadge = document.getElementById("topbar-caja-badge");
+      if (sidebarCajaBadge) {
+        sidebarCajaBadge.className = `badge sidebar-caja-badge ${caja ? "badge-caja-open" : "badge-neutral"}`;
+        sidebarCajaBadge.title = caja ? "Caja abierta" : "Caja sin abrir";
+        sidebarCajaBadge.innerHTML = caja
+          ? '<span class="status-dot"></span><span class="nav-label">Caja abierta</span>'
+          : '<span class="status-dot"></span><span class="nav-label">Caja sin abrir</span>';
       }
       actualizarBotonCobrar();
     }
@@ -220,19 +228,26 @@
     let productoOfertaActual = null;
 
     function renderCategorias() {
+      const conteos = {};
       const unicas = [];
       let totalOfertas = 0;
       productos.forEach((p) => {
         const cat = p.categoria_nombre || "General";
-        if (!unicas.includes(cat)) unicas.push(cat);
+        if (!conteos[cat]) {
+          conteos[cat] = 0;
+          unicas.push(cat);
+        }
+        conteos[cat] += 1;
         if (p.en_oferta) totalOfertas += 1;
       });
 
-      const botones = ['<button type="button" class="cat-tab' + (categoriaActiva === "TODOS" ? " active" : "") + '" data-cat="TODOS">Todos</button>'];
+      const botones = [
+        `<button type="button" class="cat-tab${categoriaActiva === "TODOS" ? " active" : ""}" data-cat="TODOS">Todos <span class="cat-count">${productos.length}</span></button>`,
+      ];
       if (totalOfertas > 0) {
         const activeOf = categoriaActiva === "__OFERTAS__" ? " active" : "";
         botones.push(
-          `<button type="button" class="cat-tab${activeOf}" data-cat="__OFERTAS__">En oferta (${totalOfertas})</button>`
+          `<button type="button" class="cat-tab${activeOf}" data-cat="__OFERTAS__">En oferta <span class="cat-count">${totalOfertas}</span></button>`
         );
       } else if (categoriaActiva === "__OFERTAS__") {
         categoriaActiva = "TODOS";
@@ -240,7 +255,7 @@
       unicas.forEach((cat) => {
         const active = categoriaActiva === cat ? " active" : "";
         botones.push(
-          `<button type="button" class="cat-tab${active}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
+          `<button type="button" class="cat-tab${active}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)} <span class="cat-count">${conteos[cat]}</span></button>`
         );
       });
       categoryTabsEl.innerHTML = botones.join("");
@@ -296,6 +311,11 @@
           const btnOferta = esAdmin
             ? `<button type="button" class="pos-offer-btn ${p.en_oferta ? "active" : ""}" data-offer-id="${p.id}" title="${p.en_oferta ? "Editar o quitar oferta" : "Poner en oferta"}">${p.en_oferta ? "Editar oferta" : "% Oferta"}</button>`
             : "";
+          const q1 = p.unidad === "KG" ? 0.5 : 1;
+          const q2 = p.unidad === "KG" ? 1 : 2;
+          const quickBtns = !bloqueado
+            ? `<button type="button" class="pos-quick-btn" data-quick-id="${p.id}" data-quick-qty="${q1}" title="Agregar ${q1} ${escapeHtml(p.unidad)}">+${q1}</button><button type="button" class="pos-quick-btn" data-quick-id="${p.id}" data-quick-qty="${q2}" title="Agregar ${q2} ${escapeHtml(p.unidad)}">+${q2}</button>`
+            : "";
           return `
             <div class="product-card ${bloqueado ? "blocked" : ""}" role="button" tabindex="0" data-prod-id="${p.id}">
               <div class="product-head">
@@ -307,7 +327,10 @@
               </div>
               <div class="product-foot">
                 ${precioHtml}
-                ${btnOferta}
+                <div class="product-actions-row">
+                  ${quickBtns}
+                  ${btnOferta}
+                </div>
               </div>
             </div>
           `;
@@ -474,7 +497,7 @@
       payMethodsEl.querySelectorAll(".pay-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.method === metodo);
       });
-      efectivoBox.style.display = metodo === "EFECTIVO" ? "grid" : "none";
+      efectivoBox.style.display = metodo === "EFECTIVO" ? "flex" : "none";
       if (fiadoBox) {
         fiadoBox.style.display = metodo === "FIADO" ? "flex" : "none";
       }
@@ -793,12 +816,65 @@
       });
     }
 
+    function agregarRapido(producto, cantidad) {
+      if (!producto) return;
+      if (producto.bloqueado_venta) {
+        window.StockBarrio.showToast(`Producto vencido: ${producto.nombre}`, "error");
+        return;
+      }
+      const restante = disponibleParaAgregar(producto);
+      if (restante <= 0 || cantidad > restante) {
+        window.StockBarrio.showToast(
+          `Stock insuficiente (disponible: ${restante} ${producto.unidad})`,
+          "warn"
+        );
+        return;
+      }
+      const existente = carrito.find((i) => i.producto_id === producto.id);
+      if (existente) {
+        existente.cantidad = Math.round((existente.cantidad + cantidad) * 1000) / 1000;
+      } else {
+        carrito.push({
+          producto_id: producto.id,
+          nombre: producto.nombre,
+          unidad: producto.unidad,
+          precio_venta: producto.precio_venta,
+          stock_actual: producto.stock_actual,
+          cantidad,
+        });
+      }
+      renderCarrito();
+    }
+
+    const cashBillsEl = document.getElementById("cash-bills");
+    if (cashBillsEl) {
+      cashBillsEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-bill]");
+        if (!btn) return;
+        const val = btn.dataset.bill;
+        if (val === "EXACTO") {
+          const total = calcularTotal();
+          montoRecibidoInput.value = total > 0 ? String(total) : "";
+        } else {
+          montoRecibidoInput.value = val;
+        }
+        actualizarVuelto();
+      });
+    }
+
     productsGrid.addEventListener("click", (e) => {
       const offerBtn = e.target.closest("[data-offer-id]");
       if (offerBtn) {
         e.stopPropagation();
         const prod = productos.find((p) => p.id === Number(offerBtn.dataset.offerId));
         abrirModalPosOferta(prod);
+        return;
+      }
+      const quickBtn = e.target.closest("[data-quick-id]");
+      if (quickBtn) {
+        e.stopPropagation();
+        const prod = productos.find((p) => p.id === Number(quickBtn.dataset.quickId));
+        agregarRapido(prod, Number(quickBtn.dataset.quickQty));
         return;
       }
       const card = e.target.closest("[data-prod-id]");
