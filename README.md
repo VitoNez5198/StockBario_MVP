@@ -74,8 +74,8 @@ StockBarrio_MPV/
 ### 1. Clonar o actualizar el repositorio
 
 ```bash
-git clone https://github.com/Victoriouss1/StockBarrio_MPV.git
-cd StockBarrio_MPV
+git clone https://github.com/VitoNez5198/StockBario_MVP.git
+cd StockBario_MVP
 git checkout dev
 git pull origin dev
 ```
