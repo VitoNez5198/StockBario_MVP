@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -6,9 +6,13 @@ from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.deps import require_admin, require_user
 from app.core.security import (
+    PERSISTENT_COOKIE_MAX_AGE,
     SESSION_COOKIE_NAME,
+    STORE_COOKIE_NAME,
     create_session_token,
+    create_store_token,
     hash_pin,
+    read_store_token,
     verify_pin,
 )
 from app.models import Almacen, RolUsuario, Usuario
@@ -26,8 +30,14 @@ router = APIRouter(prefix="/api/v1/auth", tags=["Autenticacion"])
 @router.get("/usuarios", response_model=list[UsuarioPublico])
 def listar_usuarios_almacen(
     almacen_id: int | None = None,
+    sb_local: str | None = Cookie(default=None, alias=STORE_COOKIE_NAME),
     db: Session = Depends(get_db),
 ):
+    if almacen_id is None and sb_local:
+        store_data = read_store_token(sb_local)
+        if store_data:
+            almacen_id = store_data["aid"]
+
     if almacen_id is None:
         almacen = db.scalar(select(Almacen).where(Almacen.activo.is_(True)).limit(1))
         if not almacen:
@@ -69,6 +79,14 @@ def iniciar_sesion(
         samesite="lax",
         secure=not settings.debug,
         max_age=settings.session_expire_hours * 3600,
+    )
+    response.set_cookie(
+        key=STORE_COOKIE_NAME,
+        value=create_store_token(usuario.almacen_id),
+        httponly=True,
+        samesite="lax",
+        secure=not settings.debug,
+        max_age=PERSISTENT_COOKIE_MAX_AGE,
     )
     return SesionResponse(
         mensaje="Sesion iniciada",

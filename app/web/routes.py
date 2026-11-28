@@ -9,8 +9,15 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.security import SESSION_COOKIE_NAME, read_session_token
-from app.models import Almacen, RolUsuario, Usuario
+from app.core.security import (
+    ACCOUNT_COOKIE_NAME,
+    SESSION_COOKIE_NAME,
+    STORE_COOKIE_NAME,
+    read_account_token,
+    read_session_token,
+    read_store_token,
+)
+from app.models import Almacen, Cuenta, RolUsuario, Usuario
 from app.services.pos_service import obtener_caja_abierta, obtener_venta_con_detalle
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
@@ -41,16 +48,69 @@ def _get_session_user(
     return usuario, almacen
 
 
+def _get_account_user(db: Session, token: str | None) -> Cuenta | None:
+    payload = read_account_token(token)
+    if not payload:
+        return None
+    return db.scalar(
+        select(Cuenta).where(Cuenta.id == payload["cid"], Cuenta.activo.is_(True))
+    )
+
+
+def _get_linked_store(db: Session, token: str | None) -> Almacen | None:
+    payload = read_store_token(token)
+    if not payload:
+        return None
+    return db.scalar(
+        select(Almacen).where(Almacen.id == payload["aid"], Almacen.activo.is_(True))
+    )
+
+
+@router.get("/cuenta", response_class=HTMLResponse)
+def cuenta_page(
+    request: Request,
+    db: Session = Depends(get_db),
+    sb_cuenta: str | None = Cookie(default=None, alias=ACCOUNT_COOKIE_NAME),
+):
+    if _get_account_user(db, sb_cuenta):
+        return RedirectResponse(url="/locales", status_code=302)
+    return templates.TemplateResponse(request, "cuenta_login.html", {})
+
+
+@router.get("/locales", response_class=HTMLResponse)
+def locales_page(
+    request: Request,
+    db: Session = Depends(get_db),
+    sb_cuenta: str | None = Cookie(default=None, alias=ACCOUNT_COOKIE_NAME),
+):
+    cuenta = _get_account_user(db, sb_cuenta)
+    if not cuenta:
+        return RedirectResponse(url="/cuenta", status_code=302)
+    return templates.TemplateResponse(
+        request,
+        "locales.html",
+        {"cuenta": cuenta},
+    )
+
+
 @router.get("/login", response_class=HTMLResponse)
 def login_page(
     request: Request,
     db: Session = Depends(get_db),
     sb_session: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
+    sb_local: str | None = Cookie(default=None, alias=STORE_COOKIE_NAME),
+    sb_cuenta: str | None = Cookie(default=None, alias=ACCOUNT_COOKIE_NAME),
 ):
     usuario, _ = _get_session_user(db, sb_session)
     if usuario:
         return RedirectResponse(url="/", status_code=302)
-    almacen = db.scalar(select(Almacen).where(Almacen.activo.is_(True)).limit(1))
+
+    almacen = _get_linked_store(db, sb_local)
+    if not almacen:
+        if _get_account_user(db, sb_cuenta):
+            return RedirectResponse(url="/locales", status_code=302)
+        return RedirectResponse(url="/cuenta", status_code=302)
+
     return templates.TemplateResponse(
         request,
         "login.html",

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mis Locales - StockBarrio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/base.css?v=5">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="/static/js/ui.js?v=4" defer></script>
+  <style>
+    .stores-page {
+      min-height: 100vh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+    .stores-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .stores-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .store-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .store-name {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .store-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .stores-empty {
+      text-align: center;
+      padding: 40px 24px;
+    }
+  </style>
+</head>
+<body>
+  <main class="stores-page">
+    <header class="stores-header">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span class="brand-icon" style="width:40px; height:40px; font-size:15px;">SB</span>
+        <div>
+          <h1 class="page-title" style="font-size:21px;">Mis locales</h1>
+          <p class="page-subtitle" style="margin:0;">{{ cuenta.nombre }} · {{ cuenta.email }}</p>
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="theme-toggle" class="btn-icon" title="Cambiar tema">
+          <span data-icon="moon"><i data-lucide="moon"></i></span>
+          <span data-icon="sun" style="display:none;"><i data-lucide="sun"></i></span>
+        </button>
+        <button type="button" id="btn-nuevo-local" class="btn btn-primary">
+          <i data-lucide="plus"></i>
+          Nuevo local
+        </button>
+        <button type="button" id="btn-logout-cuenta" class="btn btn-secondary">
+          <i data-lucide="log-out"></i>
+          Cerrar sesion
+        </button>
+      </div>
+    </header>
+
+    <section id="locales-grid" class="stores-grid">
+      <div class="card stores-empty" style="grid-column:1 / -1;">Cargando locales...</div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modal-local">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Crear nuevo local</h2>
+        <button type="button" class="btn-icon" id="cerrar-modal-local" title="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="form-local">
+        <div class="form-group">
+          <label class="form-label" for="loc-nombre">Nombre del local</label>
+          <input class="form-input" id="loc-nombre" type="text" required minlength="2" maxlength="120" placeholder="Ej: Almacen Don Tito - Centro">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loc-direccion">Direccion (opcional)</label>
+          <input class="form-input" id="loc-direccion" type="text" maxlength="200" placeholder="Ej: Av. Principal 450">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loc-telefono">Telefono (opcional)</label>
+          <input class="form-input" id="loc-telefono" type="text" maxlength="30" placeholder="Ej: +56912345678">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loc-admin-nombre">Nombre del administrador inicial</label>
+          <input class="form-input" id="loc-admin-nombre" type="text" required minlength="2" maxlength="100" value="{{ cuenta.nombre }}">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="loc-admin-pin">PIN de acceso (4 digitos)</label>
+          <input class="form-input tabular" id="loc-admin-pin" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="Ej: 1234">
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelar-modal-local">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Crear local</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const { apiFetch, showToast } = window.StockBarrio;
+      const grid = document.getElementById("locales-grid");
+      const modal = document.getElementById("modal-local");
+      const form = document.getElementById("form-local");
+
+      function escapeHtml(text) {
+        return String(text ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      async function cargarLocales() {
+        try {
+          const locales = await apiFetch("/api/v1/cuenta/locales");
+          if (!locales.length) {
+            grid.innerHTML = `
+              <div class="card stores-empty" style="grid-column:1 / -1;">
+                <h2 style="font-size:17px; margin-bottom:6px;">Aun no tienes locales creados</h2>
+                <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">
+                  Crea tu primer almacen para comenzar a vender y controlar tu inventario.
+                </p>
+                <button type="button" class="btn btn-primary" id="btn-crear-primero">
+                  Crear mi primer local
+                </button>
+              </div>`;
+            document.getElementById("btn-crear-primero").addEventListener("click", () => {
+              modal.classList.add("open");
+              document.getElementById("loc-nombre").focus();
+            });
+            return;
+          }
+
+          grid.innerHTML = locales
+            .map(
+              (loc) => `
+              <article class="card store-card">
+                <div>
+                  <div class="store-name">${escapeHtml(loc.nombre)}</div>
+                  <div class="store-meta">${escapeHtml(loc.direccion || "Sin direccion registrada")}</div>
+                  <div style="margin-top:8px;">
+                    <span class="badge badge-info">${loc.cantidad_usuarios} usuario(s)</span>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary" data-open-local="${loc.id}" style="width:100%; justify-content:center;">
+                  Entrar al local
+                </button>
+              </article>`
+            )
+            .join("");
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      }
+
+      grid.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-open-local]");
+        if (!btn) return;
+        const id = btn.dataset.openLocal;
+        try {
+          await apiFetch(`/api/v1/cuenta/locales/${id}/seleccionar`, { method: "POST" });
+          window.location.href = "/login";
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      });
+
+      document.getElementById("btn-nuevo-local").addEventListener("click", () => {
+        modal.classList.add("open");
+        document.getElementById("loc-nombre").focus();
+      });
+      const cerrarModal = () => modal.classList.remove("open");
+      document.getElementById("cerrar-modal-local").addEventListener("click", cerrarModal);
+      document.getElementById("cancelar-modal-local").addEventListener("click", cerrarModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) cerrarModal();
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const creado = await apiFetch("/api/v1/cuenta/locales", {
+            method: "POST",
+            body: JSON.stringify({
+              nombre: document.getElementById("loc-nombre").value.trim(),
+              direccion: document.getElementById("loc-direccion").value.trim() || null,
+              telefono: document.getElementById("loc-telefono").value.trim() || null,
+              admin_nombre: document.getElementById("loc-admin-nombre").value.trim(),
+              admin_pin: document.getElementById("loc-admin-pin").value.trim(),
+            }),
+          });
+          form.reset();
+          cerrarModal();
+          showToast(`Local "${creado.nombre}" creado`);
+          await cargarLocales();
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      });
+
+      document.getElementById("btn-logout-cuenta").addEventListener("click", async () => {
+        await apiFetch("/api/v1/cuenta/logout", { method: "POST" });
+        window.location.href = "/cuenta";
+      });
+
+      cargarLocales();
+    });
+  </script>
+</body>
+</html>

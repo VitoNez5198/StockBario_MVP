@@ -6,11 +6,12 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import Base, SessionLocal, engine
-from app.core.security import hash_pin
+from app.core.security import hash_password, hash_pin
 from app.models import (
     Almacen,
     Categoria,
     Cliente,
+    Cuenta,
     LoteProducto,
     Producto,
     Proveedor,
@@ -27,6 +28,11 @@ def _sync_missing_columns() -> None:
         if "telefono" not in columnas:
             with engine.begin() as conn:
                 conn.execute(text("ALTER TABLE usuarios ADD COLUMN telefono VARCHAR(30)"))
+    if "almacenes" in tablas:
+        columnas_alm = {col["name"] for col in inspector.get_columns("almacenes")}
+        if "cuenta_id" not in columnas_alm:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE almacenes ADD COLUMN cuenta_id INTEGER"))
     if "productos" in tablas:
         columnas_prod = {col["name"] for col in inspector.get_columns("productos")}
         with engine.begin() as conn:
@@ -208,10 +214,29 @@ def init_db() -> None:
 
     settings = get_settings()
     with SessionLocal() as db:
+        cuenta_demo = db.scalar(
+            select(Cuenta).where(Cuenta.email == "admin@stockbarrio.cl")
+        )
+        if cuenta_demo is None:
+            cuenta_demo = Cuenta(
+                nombre="Cuenta Principal",
+                email="admin@stockbarrio.cl",
+                password_hash=hash_password("stockbarrio123"),
+                activo=True,
+            )
+            db.add(cuenta_demo)
+            db.flush()
+
         almacen = db.scalar(select(Almacen).limit(1))
         if almacen is None:
-            almacen = Almacen(nombre=settings.default_store_name)
+            almacen = Almacen(
+                cuenta_id=cuenta_demo.id,
+                nombre=settings.default_store_name,
+            )
             db.add(almacen)
+            db.flush()
+        elif almacen.cuenta_id is None:
+            almacen.cuenta_id = cuenta_demo.id
             db.flush()
 
         admin = db.scalar(

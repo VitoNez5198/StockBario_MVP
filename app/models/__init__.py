@@ -1,4 +1,4 @@
-from app.models.almacen import Almacen
+from app.models.almacen import Almacen, Cuenta
 from app.models.catalogo import (
     Categoria,
     LoteProducto,
@@ -12,6 +12,7 @@ from app.models.usuario import RolUsuario, Usuario
 from app.models.venta import DetalleVenta, EstadoCaja, EstadoVenta, MetodoPago, SesionCaja, Venta
 
 __all__ = [
+    "Cuenta",
     "Almacen",
     "Usuario",
     "RolUsuario",
