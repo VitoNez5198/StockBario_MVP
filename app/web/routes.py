@@ -252,38 +252,25 @@ def caja_page(
     )
 
 
-MODULOS_SPRINT_2 = {
-    "reportes": ("Reportes Analiticos", "Rotacion de productos, margenes e indicadores ERI/TMV.", True),
-}
-
-
-@router.get("/{modulo}", response_class=HTMLResponse)
-def modulo_page(
-    modulo: str,
+@router.get("/reportes", response_class=HTMLResponse)
+def reportes_page(
     request: Request,
     db: Session = Depends(get_db),
     sb_session: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
 ):
-    if modulo not in MODULOS_SPRINT_2:
-        return RedirectResponse(url="/", status_code=302)
     usuario, almacen = _get_session_user(db, sb_session)
     if not usuario:
         return RedirectResponse(url="/login", status_code=302)
-
-    titulo, descripcion, solo_admin = MODULOS_SPRINT_2[modulo]
-    if solo_admin and usuario.rol != RolUsuario.ADMIN.value:
+    if usuario.rol != RolUsuario.ADMIN.value:
         return RedirectResponse(url="/", status_code=302)
-
     caja_abierta = obtener_caja_abierta(db, usuario.almacen_id)
     return templates.TemplateResponse(
         request,
-        "modulo_pendiente.html",
+        "reportes.html",
         {
             "usuario": usuario,
             "almacen": almacen,
-            "active_page": modulo,
-            "titulo": titulo,
-            "descripcion": descripcion,
+            "active_page": "reportes",
             "caja_abierta": caja_abierta,
         },
     )

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Reportes - StockBarrio{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/css/reportes.css?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Reportes Comerciales</h1>
+    <p class="page-subtitle">Ventas, margenes reales, mermas y rotacion de productos de {{ almacen.nombre }}.</p>
+  </div>
+  <button type="button" id="btn-exportar-csv" class="btn btn-primary">
+    <i data-lucide="file-spreadsheet"></i>
+    Exportar Excel (.xlsx)
+  </button>
+</div>
+
+<section class="card rep-filters" aria-label="Filtro de periodo">
+  <div class="rep-presets" id="rep-presets">
+    <button type="button" class="rep-preset-btn" data-days="0">Hoy</button>
+    <button type="button" class="rep-preset-btn active" data-days="6">Ultimos 7 dias</button>
+    <button type="button" class="rep-preset-btn" data-days="29">Ultimos 30 dias</button>
+  </div>
+
+  <form id="form-rep-rango" class="rep-date-range">
+    <label class="form-label" for="rep-desde" style="margin:0;">Desde</label>
+    <input type="date" id="rep-desde" class="form-input tabular" required>
+    <label class="form-label" for="rep-hasta" style="margin:0;">Hasta</label>
+    <input type="date" id="rep-hasta" class="form-input tabular" required>
+    <button type="submit" class="btn btn-secondary">Aplicar</button>
+  </form>
+</section>
+
+<section class="grid-4 rep-kpis" aria-label="Indicadores del periodo">
+  <article class="card rep-kpi">
+    <span class="rep-kpi-label">Ventas totales</span>
+    <div class="rep-kpi-value" id="rep-ventas-total">$0</div>
+    <span class="rep-kpi-sub" id="rep-ventas-cant">0 ventas completadas</span>
+  </article>
+
+  <article class="card rep-kpi kpi-ok">
+    <span class="rep-kpi-label">Ganancia bruta</span>
+    <div class="rep-kpi-value" id="rep-ganancia">$0</div>
+    <span class="rep-kpi-sub" id="rep-margen">Margen: 0% · Costo: $0</span>
+  </article>
+
+  <article class="card rep-kpi">
+    <span class="rep-kpi-label">Ticket promedio</span>
+    <div class="rep-kpi-value" id="rep-ticket">$0</div>
+    <span class="rep-kpi-sub">Promedio por venta</span>
+  </article>
+
+  <article class="card rep-kpi kpi-danger">
+    <span class="rep-kpi-label">Perdida por mermas</span>
+    <div class="rep-kpi-value" id="rep-mermas-costo">$0</div>
+    <span class="rep-kpi-sub" id="rep-mermas-cant">0 mermas registradas</span>
+  </article>
+</section>
+
+<div class="rep-charts-grid">
+  <section class="card">
+    <div class="rep-card-head">
+      <h2 class="rep-card-title">Ventas por dia</h2>
+      <span class="badge badge-neutral" id="rep-rango-label">-</span>
+    </div>
+    <div id="rep-bar-chart" class="rep-bar-chart">
+      <div style="color:var(--text-muted); margin:auto;">Cargando grafico...</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="rep-card-head">
+      <h2 class="rep-card-title">Por medio de pago</h2>
+    </div>
+    <div id="rep-metodos-list" class="rep-metodos-list">
+      <div style="color:var(--text-muted);">Cargando...</div>
+    </div>
+  </section>
+</div>
+
+<div class="rep-tabs" role="tablist">
+  <button type="button" class="rep-tab active" data-rep-tab="top">Ranking vendidos</button>
+  <button type="button" class="rep-tab" data-rep-tab="sin">Sin movimiento (stock disponible)</button>
+</div>
+
+<section class="card" id="panel-rep-top" style="padding:0; overflow:hidden;">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Categoria</th>
+          <th>Vendidos</th>
+          <th>Ingresos</th>
+          <th>Ganancia</th>
+          <th>Margen</th>
+          <th>Stock actual</th>
+        </tr>
+      </thead>
+      <tbody id="rep-top-tbody">
+        <tr>
+          <td colspan="7" style="text-align:center; color:var(--text-muted); padding:24px;">Cargando...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" id="panel-rep-sin" style="padding:0; overflow:hidden; display:none;">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Categoria</th>
+          <th>Stock disponible</th>
+          <th>Precio normal</th>
+          <th>Accion sugerida</th>
+        </tr>
+      </thead>
+      <tbody id="rep-sin-tbody">
+        <tr>
+          <td colspan="5" style="text-align:center; color:var(--text-muted); padding:24px;">Cargando...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/reportes.js?v=2" defer></script>
+{% endblock %}

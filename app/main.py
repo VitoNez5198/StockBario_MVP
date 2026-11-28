@@ -12,6 +12,7 @@ from app.api.v1.dashboard import router as dashboard_router
 from app.api.v1.fiados import router as fiados_router
 from app.api.v1.inventario import router as inventario_router
 from app.api.v1.pos import router as pos_router
+from app.api.v1.reportes import router as reportes_router
 from app.core.config import get_settings
 from app.core.database import check_database_connection
 from app.core.errors import register_error_handlers
@@ -44,6 +45,7 @@ app.include_router(fiados_router)
 app.include_router(compras_router)
 app.include_router(caja_router)
 app.include_router(dashboard_router)
+app.include_router(reportes_router)
 
 
 @app.get("/api/v1/health", tags=["Sistema"])
