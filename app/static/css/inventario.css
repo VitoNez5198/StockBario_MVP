@@ -242,6 +242,53 @@
   color: var(--brand-soft-text);
 }
 
+.mov-quick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.mov-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.mov-chip:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-soft-text);
+}
+
+.mov-chip.active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 600;
+}
+
+.mov-chip.danger {
+  background: var(--danger-soft, #fee2e2);
+  border-color: var(--danger-border, #fecaca);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.mov-chip.danger:hover,
+.mov-chip.danger.active {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
 .inv-modal-wide {
   max-width: 580px;
   max-height: 90vh;

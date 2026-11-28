@@ -2,7 +2,7 @@
 {% block title %}Inventario - StockBarrio{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="/static/css/inventario.css?v=3">
+<link rel="stylesheet" href="/static/css/inventario.css?v=4">
 {% endblock %}
 
 {% block content %}
@@ -255,6 +255,7 @@
         <div class="form-group">
           <label class="form-label" for="mov-cantidad" id="mov-cantidad-label">Cantidad</label>
           <input class="form-input tabular" id="mov-cantidad" type="number" min="0" step="any" required placeholder="0">
+          <div class="mov-quick-chips" id="mov-cant-chips"></div>
         </div>
 
         <div class="form-group inv-col-span-2" id="mov-venc-group">
@@ -270,7 +271,8 @@
 
         <div class="form-group inv-col-span-2">
           <label class="form-label" for="mov-motivo">Motivo</label>
-          <input class="form-input" id="mov-motivo" type="text" required minlength="3" maxlength="200" placeholder="Ej: Compra en feria / envase roto / conteo fisico">
+          <div class="mov-quick-chips" id="mov-motivo-chips" style="margin-bottom:8px;"></div>
+          <input class="form-input" id="mov-motivo" type="text" required minlength="3" maxlength="200" placeholder="O escribe otro motivo...">
         </div>
       </div>
 
@@ -376,5 +378,5 @@
     esAdmin: {{ 'true' if es_admin else 'false' }}
   };
 </script>
-<script src="/static/js/inventario.js?v=3" defer></script>
+<script src="/static/js/inventario.js?v=4" defer></script>
 {% endblock %}

@@ -1,78 +1,133 @@
 {% extends "base.html" %}
 {% block title %}Resumen - StockBarrio{% endblock %}
 
+{% block head %}
+<link rel="stylesheet" href="/static/css/dashboard.css?v=1">
+{% endblock %}
+
 {% block content %}
 <div class="page-header">
   <div>
     <h1 class="page-title">Resumen del dia</h1>
-    <p class="page-subtitle">Bienvenido, {{ usuario.nombre }}. Estado general de {{ almacen.nombre }}.</p>
+    <p class="page-subtitle">Bienvenido, {{ usuario.nombre }}. Estado en vivo de {{ almacen.nombre }}.</p>
   </div>
-  <a href="/pos" class="btn btn-primary">
-    <i data-lucide="shopping-cart"></i>
-    Ir al Punto de Venta
-  </a>
+  <div class="dash-actions">
+    <button type="button" id="btn-dash-refrescar" class="btn btn-secondary">
+      <i data-lucide="refresh-cw"></i>
+      Actualizar
+    </button>
+    <a href="/compras" class="btn btn-secondary">
+      <i data-lucide="truck"></i>
+      Compras
+    </a>
+    <a href="/pos" class="btn btn-primary">
+      <i data-lucide="shopping-cart"></i>
+      Ir al Punto de Venta
+    </a>
+  </div>
 </div>
 
-<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; margin-bottom: 22px;">
+<div class="dash-sections-grid">
   <section class="card">
-    <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border);">
-      <i data-lucide="dollar-sign" style="width:17px; height:17px; color:var(--brand);"></i>
-      <h2 style="font-size:14.5px; font-weight:600; color:var(--text);">Montos y Caja</h2>
+    <div class="dash-section-head">
+      <h2 class="dash-section-title">
+        <i data-lucide="dollar-sign"></i>
+        Montos y Caja
+      </h2>
+      <a href="/caja" class="btn btn-secondary" style="padding:4px 10px; font-size:12px;">Ver Caja Z</a>
     </div>
-    <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
-      <article style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
-        <span style="font-size:12.5px; color:var(--text-muted); font-weight:500;">Ventas de hoy</span>
-        <div class="tabular" style="font-size:24px; font-weight:700; margin-top:6px;">$ 0</div>
-        <span class="badge badge-neutral" style="margin-top:8px;">Sin ventas registradas</span>
-      </article>
+    <div class="dash-kpi-grid">
+      <a href="/pos" class="dash-kpi">
+        <span class="dash-kpi-label">Ventas de hoy</span>
+        <div class="dash-kpi-value" id="dash-ventas-total">$0</div>
+        <div class="dash-kpi-meta">
+          <span class="badge badge-neutral" id="dash-ventas-badge">Cargando...</span>
+        </div>
+      </a>
 
-      <article style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
-        <span style="font-size:12.5px; color:var(--text-muted); font-weight:500;">Fiados por cobrar</span>
-        <div class="tabular" style="font-size:24px; font-weight:700; margin-top:6px;">$ 0</div>
-        <span class="badge badge-info" style="margin-top:8px;">0 cuentas con saldo</span>
-      </article>
+      <a href="/caja" class="dash-kpi">
+        <span class="dash-kpi-label">Efectivo esperado</span>
+        <div class="dash-kpi-value" id="dash-efectivo">$0</div>
+        <div class="dash-kpi-meta">
+          <span class="badge badge-neutral" id="dash-caja-badge">Cargando...</span>
+        </div>
+      </a>
+
+      <a href="/fiados" class="dash-kpi">
+        <span class="dash-kpi-label">Fiados por cobrar</span>
+        <div class="dash-kpi-value" id="dash-fiados-total">$0</div>
+        <div class="dash-kpi-meta">
+          <span class="badge badge-info" id="dash-fiados-badge">Cargando...</span>
+        </div>
+      </a>
     </div>
   </section>
 
   <section class="card">
-    <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border);">
-      <i data-lucide="package" style="width:17px; height:17px; color:var(--info);"></i>
-      <h2 style="font-size:14.5px; font-weight:600; color:var(--text);">Inventario y Stock</h2>
+    <div class="dash-section-head">
+      <h2 class="dash-section-title">
+        <i data-lucide="package"></i>
+        Inventario y Alertas
+      </h2>
+      <a href="/inventario" class="btn btn-secondary" style="padding:4px 10px; font-size:12px;">Ver Inventario</a>
     </div>
-    <div style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
-      <article style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
-        <span style="font-size:12.5px; color:var(--text-muted); font-weight:500;">Por vencer (7 dias)</span>
-        <div class="tabular" style="font-size:24px; font-weight:700; margin-top:6px;">0</div>
-        <span class="badge badge-ok" style="margin-top:8px;">Sin alertas activas</span>
-      </article>
+    <div class="dash-kpi-grid">
+      <a href="/inventario" class="dash-kpi">
+        <span class="dash-kpi-label">Por vencer (&le; 7d)</span>
+        <div class="dash-kpi-value" id="dash-por-vencer">0</div>
+        <div class="dash-kpi-meta">
+          <span class="badge badge-ok" id="dash-venc-badge">Cargando...</span>
+        </div>
+      </a>
 
-      <article style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:var(--radius-sm); padding:14px;">
-        <span style="font-size:12.5px; color:var(--text-muted); font-weight:500;">Bajo stock minimo</span>
-        <div class="tabular" style="font-size:24px; font-weight:700; margin-top:6px;">0</div>
-        <span class="badge badge-ok" style="margin-top:8px;">Stock saludable</span>
-      </article>
+      <a href="/compras" class="dash-kpi">
+        <span class="dash-kpi-label">Bajo stock minimo</span>
+        <div class="dash-kpi-value" id="dash-stock-bajo">0</div>
+        <div class="dash-kpi-meta">
+          <span class="badge badge-ok" id="dash-stock-badge">Cargando...</span>
+        </div>
+      </a>
+
+      <a href="/pos" class="dash-kpi">
+        <span class="dash-kpi-label">En oferta activa</span>
+        <div class="dash-kpi-value" id="dash-ofertas">0</div>
+        <div class="dash-kpi-meta">
+          <span class="badge badge-neutral" id="dash-ofertas-badge">Cargando...</span>
+        </div>
+      </a>
     </div>
   </section>
 </div>
 
-<section class="card">
-  <h2 style="font-size:16px; font-weight:600; margin-bottom:6px;">Modulos del sistema</h2>
-  <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:16px;">
-    Base visual y autenticacion activas. Los modulos operativos se conectaran en el Sprint 2.
-  </p>
-  <div class="grid-3">
-    <div class="card" style="padding:16px; background:var(--surface-subtle); box-shadow:none;">
-      <strong style="display:block; margin-bottom:4px;">Punto de Venta (POS)</strong>
-      <span style="font-size:13px; color:var(--text-muted);">Cobro rapido en menos de 10 segundos y lector USB.</span>
+<div class="dash-bottom-grid">
+  <section class="card">
+    <div class="dash-section-head">
+      <h2 class="dash-section-title">
+        <i data-lucide="receipt"></i>
+        Ultimas ventas de hoy
+      </h2>
+      <a href="/pos" class="btn btn-secondary" style="padding:4px 10px; font-size:12px;">Abrir POS</a>
     </div>
-    <div class="card" style="padding:16px; background:var(--surface-subtle); box-shadow:none;">
-      <strong style="display:block; margin-bottom:4px;">Inventario y Semaforo</strong>
-      <span style="font-size:13px; color:var(--text-muted);">Alertas tempranas 30/15/7 dias y bloqueo de vencidos.</span>
+    <div id="dash-ultimas-ventas" class="dash-list">
+      <div class="dash-empty">Cargando ventas...</div>
     </div>
-    <div class="card" style="padding:16px; background:var(--surface-subtle); box-shadow:none;">
-      <strong style="display:block; margin-bottom:4px;">Fiados y Compras</strong>
-      <span style="font-size:13px; color:var(--text-muted);">Cuentas de vecinos con cupo y pedidos por WhatsApp.</span>
+  </section>
+
+  <section class="card">
+    <div class="dash-section-head">
+      <h2 class="dash-section-title">
+        <i data-lucide="alert-triangle"></i>
+        Alertas prioritarias
+      </h2>
+      <a href="/inventario" class="btn btn-secondary" style="padding:4px 10px; font-size:12px;">Gestionar</a>
     </div>
-  </div>
-</section>
+    <div id="dash-alertas-lista" class="dash-list">
+      <div class="dash-empty">Cargando alertas...</div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js?v=1" defer></script>
 {% endblock %}

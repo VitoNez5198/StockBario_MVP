@@ -54,6 +54,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const movLoteGroup = document.getElementById("mov-lote-group");
   const fMovLoteId = document.getElementById("mov-lote-id");
   const fMovMotivo = document.getElementById("mov-motivo");
+  const movCantChips = document.getElementById("mov-cant-chips");
+  const movMotivoChips = document.getElementById("mov-motivo-chips");
 
   const modalDetalle = document.getElementById("modal-detalle");
   const detTitulo = document.getElementById("modal-det-titulo");
@@ -415,13 +417,79 @@ document.addEventListener("DOMContentLoaded", () => {
     fProdNombre.focus();
   }
 
+  function renderChipsMovimiento(tipo) {
+    const p = productoMovActual;
+    if (!p || !movCantChips || !movMotivoChips) return;
+
+    const esKg = p.unidad === "KG";
+    const cantBtns = [];
+    if (tipo === "MERMA") {
+      if (p.stock_vencido > 0) {
+        cantBtns.push(
+          `<button type="button" class="mov-chip danger" data-cant="${p.stock_vencido}" data-auto-motivo="Producto vencido">Todo lo vencido (${formatStock(p.stock_vencido)})</button>`
+        );
+      }
+      const pasos = esKg ? [0.5, 1, 2] : [1, 2, 5];
+      for (const val of pasos) {
+        if (val <= p.stock_actual && val !== p.stock_vencido) {
+          cantBtns.push(`<button type="button" class="mov-chip tabular" data-cant="${val}">${val}</button>`);
+        }
+      }
+      if (p.stock_actual > 0 && p.stock_actual !== p.stock_vencido) {
+        cantBtns.push(
+          `<button type="button" class="mov-chip" data-cant="${p.stock_actual}">Todo (${formatStock(p.stock_actual)})</button>`
+        );
+      }
+    } else if (tipo === "ENTRADA") {
+      const pasos = esKg ? [1, 5, 10] : [6, 12, 24];
+      for (const val of pasos) {
+        cantBtns.push(`<button type="button" class="mov-chip tabular" data-cant="${val}">+${val}</button>`);
+      }
+    } else {
+      cantBtns.push(`<button type="button" class="mov-chip" data-cant="0">Dejar en 0</button>`);
+      if (p.stock_vencido > 0) {
+        cantBtns.push(
+          `<button type="button" class="mov-chip" data-cant="${p.stock_vendible}">Solo vigentes (${formatStock(p.stock_vendible)})</button>`
+        );
+      }
+    }
+    movCantChips.innerHTML = cantBtns.join("");
+
+    const motivosPorTipo = {
+      MERMA: [
+        "Producto vencido",
+        "Envase danado",
+        "Mal estado",
+        "Perdida / robo",
+        "Consumo interno",
+      ],
+      ENTRADA: [
+        "Reposicion proveedor",
+        "Compra presencial / feria",
+        "Devolucion cliente",
+      ],
+      AJUSTE: [
+        "Conteo fisico",
+        "Correccion de stock",
+      ],
+    };
+    const motivos = motivosPorTipo[tipo] || [];
+    const actual = fMovMotivo.value.trim();
+    movMotivoChips.innerHTML = motivos
+      .map(
+        (m) =>
+          `<button type="button" class="mov-chip ${actual === m ? "active" : ""}" data-motivo="${escapeHtml(m)}">${escapeHtml(m)}</button>`
+      )
+      .join("");
+  }
+
   function actualizarCamposMovimiento() {
     const tipo = fMovTipo.value;
     if (tipo === "ENTRADA") {
       movCantidadLabel.textContent = `Cantidad a ingresar (${productoMovActual?.unidad || "UN"})`;
       movVencGroup.style.display = "block";
       movLoteGroup.style.display = "none";
-      fMovMotivo.placeholder = "Ej: Compra presencial / reposicion";
+      fMovMotivo.placeholder = "O escribe otro motivo...";
     } else if (tipo === "MERMA") {
       movCantidadLabel.textContent = `Cantidad a mermar (${productoMovActual?.unidad || "UN"})`;
       movVencGroup.style.display = "none";
@@ -439,13 +507,14 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         movLoteGroup.style.display = "none";
       }
-      fMovMotivo.placeholder = "Ej: Producto vencido o envase danado";
+      fMovMotivo.placeholder = "O escribe otro motivo...";
     } else {
       movCantidadLabel.textContent = `Stock fisico final (${productoMovActual?.unidad || "UN"})`;
       movVencGroup.style.display = "none";
       movLoteGroup.style.display = "none";
-      fMovMotivo.placeholder = "Ej: Conteo fisico de estanteria";
+      fMovMotivo.placeholder = "O escribe otro motivo...";
     }
+    renderChipsMovimiento(tipo);
   }
 
   function abrirModalMovimiento(p, opts = {}) {
@@ -649,6 +718,30 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   fMovTipo.addEventListener("change", actualizarCamposMovimiento);
+
+  if (movCantChips) {
+    movCantChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-cant]");
+      if (!btn) return;
+      fMovCantidad.value = btn.dataset.cant;
+      movCantChips.querySelectorAll(".mov-chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      if (btn.dataset.autoMotivo && !fMovMotivo.value.trim()) {
+        fMovMotivo.value = btn.dataset.autoMotivo;
+        renderChipsMovimiento(fMovTipo.value);
+      }
+    });
+  }
+
+  if (movMotivoChips) {
+    movMotivoChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-motivo]");
+      if (!btn) return;
+      fMovMotivo.value = btn.dataset.motivo;
+      movMotivoChips.querySelectorAll(".mov-chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+    });
+  }
 
   formMov.addEventListener("submit", async (e) => {
     e.preventDefault();
