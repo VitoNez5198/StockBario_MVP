@@ -6,7 +6,7 @@
   <title>{% block title %}StockBarrio{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Fragment+Mono&family=Mona+Sans:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <script>
     (function () {
       var t = localStorage.getItem("sb_theme");
@@ -14,9 +14,9 @@
       document.documentElement.classList.add("no-sidebar-transition");
     })();
   </script>
-  <link rel="stylesheet" href="/static/css/base.css?v=3">
+  <link rel="stylesheet" href="/static/css/base.css?v=5">
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
-  <script src="/static/js/ui.js?v=3" defer></script>
+  <script src="/static/js/ui.js?v=4" defer></script>
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -24,27 +24,6 @@
     {% include "_sidebar.html" %}
 
     <div class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <span class="topbar-store">{{ almacen.nombre if almacen else 'StockBarrio' }}</span>
-          <span id="topbar-caja-badge" class="badge {% if caja_abierta %}badge-ok{% else %}badge-neutral{% endif %}">
-            {% if caja_abierta %}Caja abierta{% else %}Caja sin abrir{% endif %}
-          </span>
-        </div>
-
-        <div class="topbar-right">
-          {% if usuario %}
-          <div class="user-chip">
-            <span class="user-avatar">{{ usuario.nombre[:2]|upper }}</span>
-            <span>{{ usuario.nombre }}</span>
-            <span class="badge {% if usuario.rol == 'ADMIN' %}badge-ok{% else %}badge-info{% endif %}">
-              {{ usuario.rol }}
-            </span>
-          </div>
-          {% endif %}
-        </div>
-      </header>
-
       <main class="content">
         {% block content %}{% endblock %}
       </main>

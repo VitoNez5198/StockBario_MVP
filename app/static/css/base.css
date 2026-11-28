@@ -1,74 +1,87 @@
-/* Sistema de diseno StockBarrio - Paleta plana Figma (claro por defecto + oscuro) */
+/* Sistema de diseno StockBarrio - Paleta Figma (sidebar claro + acento azul cobalto) */
 
 :root {
-  --bg: #f3f5f8;
+  --bg: #f8fafc;
   --surface: #ffffff;
   --surface-subtle: #f1f5f9;
-  --border: #dbe2ea;
+  --border: #e2e8f0;
   --border-strong: #cbd5e1;
 
   --text: #0f172a;
-  --text-muted: #64748b;
+  --text-muted: #475569;
   --text-soft: #64748b;
 
-  --brand: #059669;
-  --brand-hover: #047857;
+  --brand: #2563eb;
+  --brand-hover: #1d4ed8;
   --brand-ink: #ffffff;
-  --brand-soft: #ecfdf5;
-  --brand-border: #a7f3d0;
+  --brand-soft: #dbeafe;
+  --brand-soft-text: #1e3a8a;
+  --brand-border: #93c5fd;
 
-  --slate-nav: #0f172a;
-  --slate-nav-hover: #1e293b;
-  --slate-nav-text: #94a3b8;
-  --slate-nav-active: #d8e3fb;
+  --sidebar-bg: #f8fafc;
+  --sidebar-surface: #ffffff;
+  --sidebar-hover: #eef2f7;
+  --sidebar-text: #475569;
+  --sidebar-active-bg: #dbeafe;
+  --sidebar-active-text: #1e3a8a;
 
-  --ok: #059669;
+  --ok: #16a34a;
   --ok-bg: #ecfdf5;
   --warn: #d97706;
   --warn-bg: #fef3c7;
   --danger: #dc2626;
   --danger-bg: #fef2f2;
-  --info: #2563eb;
-  --info-bg: #eff6ff;
+  --info: #0369a1;
+  --info-bg: #f0f9ff;
+  --caja-open-border: #bae6fd;
+  --caja-open-text: #0c4a6e;
+  --caja-open-dot: #0ea5e9;
 
   --radius: 6px;
   --radius-sm: 5px;
   --shadow-sm: none;
-  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.14);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
   --sidebar-w: 236px;
   --sidebar-collapsed-w: 64px;
   --topbar-h: 60px;
 }
 
 [data-theme="dark"] {
-  --bg: #081425;
-  --surface: #152031;
-  --surface-subtle: #1f2a3c;
-  --border: #263143;
-  --border-strong: #3c475a;
+  --bg: #0b1120;
+  --surface: #111827;
+  --surface-subtle: #1e293b;
+  --border: #1f2937;
+  --border-strong: #334155;
 
-  --text: #d8e3fb;
-  --text-muted: #8691a7;
-  --text-soft: #8691a7;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-soft: #64748b;
 
-  --brand: #68dba9;
-  --brand-hover: #54c997;
-  --brand-ink: #003825;
-  --brand-soft: rgba(104, 219, 169, 0.14);
-  --brand-border: rgba(104, 219, 169, 0.35);
+  --brand: #3b82f6;
+  --brand-hover: #2563eb;
+  --brand-ink: #ffffff;
+  --brand-soft: rgba(59, 130, 246, 0.18);
+  --brand-soft-text: #93c5fd;
+  --brand-border: rgba(147, 197, 253, 0.35);
 
-  --slate-nav: #040e1f;
-  --slate-nav-hover: #152031;
-  --slate-nav-text: #8691a7;
-  --slate-nav-active: #d8e3fb;
+  --sidebar-bg: #0f172a;
+  --sidebar-surface: #111827;
+  --sidebar-hover: #1e293b;
+  --sidebar-text: #cbd5e1;
+  --sidebar-active-bg: rgba(59, 130, 246, 0.2);
+  --sidebar-active-text: #93c5fd;
 
-  --ok: #68dba9;
-  --ok-bg: rgba(104, 219, 169, 0.16);
-  --warn: #fcd34d;
+  --ok: #4ade80;
+  --ok-bg: rgba(34, 197, 94, 0.16);
+  --warn: #fbbf24;
   --warn-bg: rgba(217, 119, 6, 0.22);
-  --danger: #ffb3ad;
-  --danger-bg: #930013;
-  --info-bg: rgba(59, 130, 246, 0.16);
+  --danger: #f87171;
+  --danger-bg: rgba(220, 38, 38, 0.2);
+  --info: #38bdf8;
+  --info-bg: rgba(14, 165, 233, 0.16);
+  --caja-open-border: rgba(56, 189, 248, 0.35);
+  --caja-open-text: #bae6fd;
+  --caja-open-dot: #38bdf8;
 
   --shadow-sm: none;
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
@@ -78,7 +91,7 @@
 
 html, body {
   height: 100%;
-  font-family: "Commissioner", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background: var(--bg);
   color: var(--text);
   font-size: 14px;
@@ -87,7 +100,7 @@ html, body {
 }
 
 .tabular {
-  font-family: "Fragment Mono", ui-monospace, monospace;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -99,15 +112,15 @@ html, body {
 
 .sidebar {
   width: var(--sidebar-w);
-  background: var(--slate-nav);
-  color: var(--slate-nav-text);
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
   display: flex;
   flex-direction: column;
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 30;
   transition: width 0.2s ease;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid var(--border);
 }
 
 .sidebar.collapsed {
@@ -121,12 +134,13 @@ html.no-sidebar-transition .main-area {
 
 .sidebar-header {
   height: var(--topbar-h);
+  background: var(--sidebar-surface);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 12px;
   gap: 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid var(--border);
 }
 
 .sidebar.collapsed .sidebar-header {
@@ -139,12 +153,12 @@ html.no-sidebar-transition .main-area {
 }
 
 .sidebar-collapse-btn {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--border);
   background: transparent;
-  color: var(--slate-nav-text);
+  color: var(--text-soft);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -153,8 +167,8 @@ html.no-sidebar-transition .main-area {
 }
 
 .sidebar-collapse-btn:hover {
-  background: var(--slate-nav-hover);
-  color: #ffffff;
+  background: var(--sidebar-hover);
+  color: var(--text);
 }
 
 .sidebar-collapse-btn svg { width: 17px; height: 17px; }
@@ -164,18 +178,14 @@ html.no-sidebar-transition .main-area {
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: #d8e3fb;
-  font-family: "Mona Sans", "Inter", sans-serif;
-  font-weight: 600;
-  font-size: 16px;
-  letter-spacing: -0.02em;
+  color: var(--text);
   overflow: hidden;
   white-space: nowrap;
 }
 
 .brand-icon {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 6px;
   background: var(--brand);
   color: var(--brand-ink);
@@ -183,9 +193,32 @@ html.no-sidebar-transition .main-area {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-family: "Mona Sans", "Inter", sans-serif;
+  font-family: "Outfit", sans-serif;
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: -0.02em;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-text strong {
+  font-family: "Outfit", sans-serif;
+  font-weight: 700;
+  font-size: 15.5px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.brand-text span {
+  font-family: "Space Grotesk", "Outfit", sans-serif;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+  color: var(--text-soft);
 }
 
 .sidebar.collapsed .brand-text,
@@ -197,43 +230,83 @@ html.no-sidebar-transition .main-area {
 
 .sidebar-nav {
   flex: 1;
-  padding: 14px 10px;
+  padding: 10px 10px 14px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+}
+
+.sidebar-caja-wrap {
+  padding: 10px 10px 4px;
+  display: flex;
+}
+
+.sidebar-caja-badge {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  transition: opacity 0.15s ease;
+}
+
+.sidebar-caja-badge:hover {
+  opacity: 0.88;
+}
+
+.badge-neutral .status-dot {
+  background: var(--text-soft);
+}
+
+.sidebar.collapsed .sidebar-caja-wrap {
+  justify-content: center;
+  padding: 10px 8px 4px;
+}
+
+.sidebar.collapsed .sidebar-caja-badge {
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  justify-content: center;
 }
 
 .nav-section-title {
+  font-family: "Space Grotesk", "Outfit", sans-serif;
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #64748b;
-  padding: 10px 10px 4px;
+  color: var(--text-soft);
+  padding: 10px 8px 4px;
   font-weight: 600;
 }
 
 .nav-link {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 9px 12px;
+  gap: 10px;
+  padding: 7px 10px;
   border-radius: var(--radius-sm);
-  color: var(--slate-nav-text);
+  color: var(--sidebar-text);
   text-decoration: none;
+  font-size: 13.5px;
   font-weight: 500;
   transition: background 0.15s ease, color 0.15s ease;
   white-space: nowrap;
 }
 
 .nav-link:hover {
-  background: var(--slate-nav-hover);
-  color: var(--slate-nav-active);
+  background: var(--sidebar-hover);
+  color: var(--text);
 }
 
 .nav-link.active {
-  background: var(--brand);
-  color: var(--brand-ink);
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-text);
+  font-weight: 600;
 }
 
 .nav-link.disabled {
@@ -241,8 +314,8 @@ html.no-sidebar-transition .main-area {
 }
 
 .nav-link svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   flex-shrink: 0;
 }
 
@@ -259,7 +332,8 @@ html.no-sidebar-transition .main-area {
 
 .sidebar-footer {
   padding: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--sidebar-surface);
+  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -283,9 +357,9 @@ html.no-sidebar-transition .main-area {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px 4px;
+  padding: 8px 8px 4px;
   margin-top: 4px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--border);
 }
 
 .sidebar.collapsed .sidebar-user-mini {
@@ -294,13 +368,15 @@ html.no-sidebar-transition .main-area {
 }
 
 .sidebar-user-initials {
-  width: 36px;
+  width: 34px;
   height: 30px;
-  border-radius: 4px;
-  border: 1px solid rgba(216, 227, 251, 0.35);
-  color: #d8e3fb;
-  font-family: "Fragment Mono", monospace;
+  border-radius: 6px;
+  background: var(--brand-soft);
+  border: 1px solid var(--brand-border);
+  color: var(--brand-soft-text);
+  font-family: "IBM Plex Mono", monospace;
   font-size: 11.5px;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -315,15 +391,16 @@ html.no-sidebar-transition .main-area {
 
 .sidebar-user-info strong {
   font-size: 12.5px;
-  color: #d8e3fb;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .sidebar-user-info span {
-  font-size: 11px;
-  color: var(--slate-nav-text);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  color: var(--text-soft);
 }
 
 .main-area {
@@ -357,8 +434,15 @@ html.no-sidebar-transition .main-area {
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
+}
+
+.topbar-store-icon {
+  width: 17px;
+  height: 17px;
+  color: var(--text-muted);
+  flex-shrink: 0;
 }
 
 .topbar-store {
@@ -405,7 +489,7 @@ html.no-sidebar-transition .main-area {
 .btn-primary {
   background: var(--brand);
   color: var(--brand-ink);
-  font-family: "Mona Sans", "Inter", sans-serif;
+  font-family: "Outfit", "Inter", sans-serif;
 }
 .btn-primary:hover { background: var(--brand-hover); }
 
@@ -454,7 +538,7 @@ html.no-sidebar-transition .main-area {
 }
 
 .page-title {
-  font-family: "Mona Sans", "Inter", sans-serif;
+  font-family: "Outfit", "Inter", sans-serif;
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -514,6 +598,22 @@ html.no-sidebar-transition .main-area {
 .badge-info { background: var(--info-bg); color: var(--info); }
 .badge-neutral { background: var(--surface-subtle); color: var(--text-muted); }
 
+.badge-caja-open {
+  background: var(--info-bg);
+  color: var(--caja-open-text);
+  border: 1px solid var(--caja-open-border);
+  gap: 6px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--caja-open-dot);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
 /* Pill usuario */
 .user-chip {
   display: inline-flex;
@@ -530,8 +630,9 @@ html.no-sidebar-transition .main-area {
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--slate-nav);
-  color: #ffffff;
+  background: var(--brand-soft);
+  color: var(--brand-soft-text);
+  border: 1px solid var(--brand-border);
   font-size: 11px;
   font-weight: 700;
   display: inline-flex;
@@ -609,7 +710,7 @@ html.no-sidebar-transition .main-area {
 }
 
 .modal-title {
-  font-family: "Mona Sans", "Inter", sans-serif;
+  font-family: "Outfit", "Inter", sans-serif;
   font-size: 16px;
   font-weight: 600;
   color: var(--text);

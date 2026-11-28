@@ -230,8 +230,29 @@ def compras_page(
     )
 
 
+@router.get("/caja", response_class=HTMLResponse)
+def caja_page(
+    request: Request,
+    db: Session = Depends(get_db),
+    sb_session: str | None = Cookie(default=None, alias=SESSION_COOKIE_NAME),
+):
+    usuario, almacen = _get_session_user(db, sb_session)
+    if not usuario:
+        return RedirectResponse(url="/login", status_code=302)
+    caja_abierta = obtener_caja_abierta(db, usuario.almacen_id)
+    return templates.TemplateResponse(
+        request,
+        "caja.html",
+        {
+            "usuario": usuario,
+            "almacen": almacen,
+            "active_page": "caja",
+            "caja_abierta": caja_abierta,
+        },
+    )
+
+
 MODULOS_SPRINT_2 = {
-    "caja": ("Caja y Arqueo Z", "Apertura de turno, medios de pago y cierre diario.", False),
     "reportes": ("Reportes Analiticos", "Rotacion de productos, margenes e indicadores ERI/TMV.", True),
 }
 

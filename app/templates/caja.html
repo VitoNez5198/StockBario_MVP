@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Caja y Arqueo Z - StockBarrio{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/css/caja.css?v=1">
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Caja y Arqueo Z</h1>
+    <p class="page-subtitle">Apertura de turno, monitoreo por medio de pago y cierre Z diario de {{ almacen.nombre }}.</p>
+  </div>
+  <div id="caja-turno-meta" class="badge badge-neutral">Verificando estado...</div>
+</div>
+
+<div class="caja-toolbar">
+  <div class="caja-tabs" role="tablist">
+    <button type="button" class="caja-tab active" id="tab-btn-actual">
+      <i data-lucide="wallet"></i>
+      Turno actual
+    </button>
+    <button type="button" class="caja-tab" id="tab-btn-historial">
+      <i data-lucide="history"></i>
+      Historial de cierres Z
+    </button>
+  </div>
+
+  <button type="button" class="btn btn-secondary" id="btn-refrescar-caja">
+    <i data-lucide="refresh-cw"></i>
+    Actualizar
+  </button>
+</div>
+
+<div id="panel-actual">
+  <div id="caja-cerrada-view" class="card caja-open-box" style="display:none;">
+    <h2 class="caja-card-title">Abrir turno de caja</h2>
+    <p class="caja-card-sub">Ingresa el efectivo inicial disponible en el cajon para comenzar a cobrar en POS y recibir abonos.</p>
+    <form id="form-abrir-caja-z">
+      <div class="form-group">
+        <label class="form-label" for="caja-fondo-inicial">Fondo inicial ($)</label>
+        <input class="form-input tabular" id="caja-fondo-inicial" type="number" min="0" step="100" value="0" required>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i data-lucide="unlock"></i>
+        Abrir turno
+      </button>
+    </form>
+  </div>
+
+  <div id="caja-abierta-view" style="display:none;">
+    <section class="grid-4 caja-kpis" aria-label="KPIs de turno">
+      <div class="card caja-kpi-card">
+        <span class="caja-kpi-label">Fondo inicial</span>
+        <span class="caja-kpi-value" id="kpi-fondo">-</span>
+        <span class="caja-kpi-sub" id="kpi-apertura-info">-</span>
+      </div>
+      <div class="card caja-kpi-card">
+        <span class="caja-kpi-label">Ventas del turno</span>
+        <span class="caja-kpi-value" id="kpi-ventas">-</span>
+        <span class="caja-kpi-sub" id="kpi-ventas-cant">-</span>
+      </div>
+      <div class="card caja-kpi-card">
+        <span class="caja-kpi-label">Abonos de fiados</span>
+        <span class="caja-kpi-value" id="kpi-abonos">-</span>
+        <span class="caja-kpi-sub" id="kpi-abonos-cant">-</span>
+      </div>
+      <div class="card caja-kpi-card kpi-brand">
+        <span class="caja-kpi-label">Efectivo esperado</span>
+        <span class="caja-kpi-value" id="kpi-esperado">-</span>
+        <span class="caja-kpi-sub">Fondo + ventas/abonos efectivo</span>
+      </div>
+    </section>
+
+    <div class="caja-grid-main">
+      <section class="card">
+        <h2 class="caja-card-title">Desglose por medio de pago</h2>
+        <p class="caja-card-sub" id="desglose-ingresos-reales">Ingresos reales (sin fiados): $0</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Medio</th>
+                <th>Ventas</th>
+                <th>Abonos fiado</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="desglose-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="caja-card-title">Cierre Z asistido</h2>
+        <p class="caja-card-sub">Cuenta el dinero fisico del cajon y compara contra el efectivo esperado en tiempo real.</p>
+
+        <div class="caja-esperado-box">
+          <span style="font-weight:600; color:var(--text-muted);">Efectivo esperado</span>
+          <strong class="tabular" id="cierre-esperado-val" style="font-size:18px;">$0</strong>
+        </div>
+
+        <form id="form-cerrar-caja-z">
+          <div class="form-group">
+            <label class="form-label" for="caja-efectivo-contado">Efectivo contado ($)</label>
+            <div class="caja-amount-row">
+              <input class="form-input tabular" id="caja-efectivo-contado" type="number" min="0" step="10" required placeholder="0">
+              <button type="button" class="btn btn-secondary" id="btn-igual-esperado" style="white-space:nowrap;">
+                Igual al esperado
+              </button>
+            </div>
+          </div>
+
+          <div class="caja-diff-box" id="cierre-diff-box">
+            <span id="cierre-diff-label">Ingresa el efectivo contado</span>
+            <strong class="tabular" id="cierre-diff-val">$0</strong>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%;">
+            <i data-lucide="lock"></i>
+            Cerrar Caja Z
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="panel-historial" style="display:none;">
+  <section class="card" style="padding: 0; overflow: hidden;">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Turno</th>
+            <th>Apertura / Cierre</th>
+            <th>Responsables</th>
+            <th>Ventas</th>
+            <th>Esperado / Contado</th>
+            <th>Diferencia</th>
+          </tr>
+        </thead>
+        <tbody id="caja-historial-tbody">
+          <tr>
+            <td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">
+              Cargando historial de cierres Z...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="modal-confirmar-cierre">
+  <div class="modal-card" style="max-width:420px;">
+    <div class="modal-header">
+      <h2 class="modal-title">Confirmar Cierre Z</h2>
+      <button type="button" class="btn-icon" id="cierre-modal-cerrar" title="Cerrar">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <p id="cierre-modal-mensaje" style="color:var(--text-muted); font-size:14px;"></p>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="cierre-modal-cancelar">Cancelar</button>
+      <button type="button" class="btn btn-primary" id="cierre-modal-confirmar">Confirmar cierre</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/caja.js?v=2" defer></script>
+{% endblock %}

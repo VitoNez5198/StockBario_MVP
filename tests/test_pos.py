@@ -47,7 +47,9 @@ def test_flujo_pos_caja_bloqueo_venta_y_anulacion():
         productos = client.get("/api/v1/pos/productos").json()
         assert len(productos) >= 6
 
-        prod_optimo = next(p for p in productos if not p["bloqueado_venta"])
+        prod_optimo = next(
+            p for p in productos if not p["bloqueado_venta"] and p["stock_actual"] >= 2
+        )
         prod_vencido = next(p for p in productos if p["estado_vencimiento"] == "VENCIDO")
 
         # 1. Intentar vender sin caja abierta -> 400
@@ -157,7 +159,9 @@ def test_ticket_termico_80mm():
 
         assert client.post("/api/v1/pos/caja/abrir", json={"fondo_inicial": 10000}).status_code == 201
         productos = client.get("/api/v1/pos/productos").json()
-        prod = next(p for p in productos if not p["bloqueado_venta"])
+        prod = next(
+            p for p in productos if not p["bloqueado_venta"] and p["stock_actual"] >= 1
+        )
 
         res_venta = client.post(
             "/api/v1/pos/ventas",

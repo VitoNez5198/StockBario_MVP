@@ -2,11 +2,26 @@
   <div class="sidebar-header">
     <a href="/" class="brand-mark" title="StockBarrio - Resumen">
       <span class="brand-icon">SB</span>
-      <span class="brand-text">StockBarrio</span>
+      <span class="brand-text">
+        <strong>StockBarrio</strong>
+        <span>{{ almacen.nombre if almacen else 'POS & Almacen' }}</span>
+      </span>
     </a>
     <button type="button" id="sidebar-toggle" class="sidebar-collapse-btn" title="Mostrar u ocultar menu">
       <i data-lucide="panel-left"></i>
     </button>
+  </div>
+
+  <div class="sidebar-caja-wrap">
+    <a
+      href="/caja"
+      id="topbar-caja-badge"
+      class="badge sidebar-caja-badge {% if caja_abierta %}badge-caja-open{% else %}badge-neutral{% endif %}"
+      title="{% if caja_abierta %}Caja abierta{% else %}Caja sin abrir{% endif %}"
+    >
+      <span class="status-dot"></span>
+      <span class="nav-label">{% if caja_abierta %}Caja abierta{% else %}Caja sin abrir{% endif %}</span>
+    </a>
   </div>
 
   <nav class="sidebar-nav">
