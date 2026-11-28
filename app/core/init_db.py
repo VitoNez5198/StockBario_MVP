@@ -133,6 +133,8 @@ def _seed_catalogo_inicial(db: Session, almacen_id: int) -> None:
             unidad="UN",
             precio_costo=240,
             precio_venta=390,
+            precio_oferta=290,
+            oferta_hasta=hoy + timedelta(days=4),
             stock_actual=Decimal("12"),
             stock_minimo=Decimal("6"),
             fecha_vencimiento=hoy + timedelta(days=4),
@@ -149,6 +151,32 @@ def _seed_catalogo_inicial(db: Session, almacen_id: int) -> None:
             stock_actual=Decimal("4"),
             stock_minimo=Decimal("3"),
             fecha_vencimiento=hoy - timedelta(days=2),
+        ),
+        Producto(
+            almacen_id=almacen_id,
+            categoria_id=cat_pan.id,
+            proveedor_id=prov_central.id,
+            codigo_barras="7801900007729",
+            nombre="Aceite Vegetal 900ml",
+            unidad="UN",
+            precio_costo=1450,
+            precio_venta=2190,
+            stock_actual=Decimal("3"),
+            stock_minimo=Decimal("6"),
+            fecha_vencimiento=None,
+        ),
+        Producto(
+            almacen_id=almacen_id,
+            categoria_id=cat_beb.id,
+            proveedor_id=prov_central.id,
+            codigo_barras="7801610004513",
+            nombre="Agua Mineral Cachantun 1.6L",
+            unidad="UN",
+            precio_costo=620,
+            precio_venta=1090,
+            stock_actual=Decimal("4"),
+            stock_minimo=Decimal("8"),
+            fecha_vencimiento=hoy + timedelta(days=120),
         ),
     ]
     db.add_all(productos)
@@ -254,6 +282,22 @@ def init_db() -> None:
                 rol=RolUsuario.ADMIN.value,
             )
             db.add(admin)
+
+        cajero = db.scalar(
+            select(Usuario).where(
+                Usuario.almacen_id == almacen.id,
+                Usuario.username == "cajero",
+            )
+        )
+        if cajero is None:
+            cajero = Usuario(
+                almacen_id=almacen.id,
+                nombre="Cajero Turno",
+                username="cajero",
+                pin_hash=hash_pin("5678"),
+                rol=RolUsuario.CAJERO.value,
+            )
+            db.add(cajero)
 
         _seed_catalogo_inicial(db, almacen.id)
         _seed_clientes_iniciales(db, almacen.id)
