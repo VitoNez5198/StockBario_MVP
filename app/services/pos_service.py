@@ -28,6 +28,7 @@ from app.services.lotes_service import (
     clasificar_vencimiento,
     descontar_fefo,
     evaluar_estado_producto,
+    evaluar_oferta,
     restaurar_stock_anulacion,
 )
 
@@ -88,6 +89,7 @@ def listar_productos_pos(
     resultado = []
     for p in productos:
         info = evaluar_estado_producto(p)
+        oferta = evaluar_oferta(p)
         resultado.append(
             ProductoPosPublico(
                 id=p.id,
@@ -95,7 +97,12 @@ def listar_productos_pos(
                 nombre=p.nombre,
                 categoria_nombre=p.categoria.nombre if p.categoria else "General",
                 unidad=p.unidad,
-                precio_venta=p.precio_venta,
+                precio_venta=oferta["precio_efectivo"],
+                precio_normal=p.precio_venta,
+                precio_oferta=oferta["precio_oferta"],
+                oferta_hasta=oferta["oferta_hasta"],
+                en_oferta=oferta["en_oferta"],
+                descuento_pct=oferta["descuento_pct"],
                 stock_actual=float(info["stock_vendible"]),
                 stock_minimo=float(p.stock_minimo),
                 fecha_vencimiento=info["proxima_fecha"],
@@ -177,7 +184,7 @@ def registrar_venta(db: Session, usuario: Usuario, data: CrearVentaRequest) -> V
     )
     mapa_productos = {p.id: p for p in productos}
 
-    detalles_a_crear: list[tuple[Producto, Decimal, int]] = []
+    detalles_a_crear: list[tuple[Producto, Decimal, int, int]] = []
     total_venta = 0
 
     for prod_id, cantidad in cantidades_por_id.items():
@@ -201,9 +208,10 @@ def registrar_venta(db: Session, usuario: Usuario, data: CrearVentaRequest) -> V
                 detail=f"Stock vigente insuficiente para {producto.nombre}",
             )
 
-        subtotal = int(round(cantidad * Decimal(producto.precio_venta)))
+        precio_unitario = evaluar_oferta(producto)["precio_efectivo"]
+        subtotal = int(round(cantidad * Decimal(precio_unitario)))
         total_venta += subtotal
-        detalles_a_crear.append((producto, cantidad, subtotal))
+        detalles_a_crear.append((producto, cantidad, precio_unitario, subtotal))
 
     vuelto = 0
     monto_recibido = data.monto_recibido
@@ -257,7 +265,7 @@ def registrar_venta(db: Session, usuario: Usuario, data: CrearVentaRequest) -> V
     db.add(venta)
     db.flush()
 
-    for producto, cantidad, subtotal in detalles_a_crear:
+    for producto, cantidad, precio_unitario, subtotal in detalles_a_crear:
         stock_ant = Decimal(str(producto.stock_actual))
         descontar_fefo(db, producto, cantidad, solo_vigentes=True)
         stock_nvo = Decimal(str(producto.stock_actual))
@@ -268,7 +276,7 @@ def registrar_venta(db: Session, usuario: Usuario, data: CrearVentaRequest) -> V
                 producto_id=producto.id,
                 cantidad=cantidad,
                 precio_costo_momento=producto.precio_costo,
-                precio_venta_momento=producto.precio_venta,
+                precio_venta_momento=precio_unitario,
                 subtotal=subtotal,
             )
         )

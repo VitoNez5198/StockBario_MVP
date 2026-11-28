@@ -371,10 +371,18 @@ body.pos-fullscreen .sidebar {
 
 .product-foot {
   border-top: 1px solid var(--pos-border);
-  padding-top: 5px;
+  padding-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.product-price-wrap {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .product-price {
@@ -382,6 +390,93 @@ body.pos-fullscreen .sidebar {
   font-size: 14px;
   line-height: 20px;
   color: var(--pos-text);
+}
+
+.product-price-offer {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--brand, #2563eb);
+}
+
+.product-price-old {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--pos-muted);
+  text-decoration: line-through;
+}
+
+.pos-offer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--brand-border, #bfdbfe);
+  background: var(--brand-soft, #dbeafe);
+  color: var(--brand-soft-text, #1d4ed8);
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.pos-offer-btn:hover {
+  background: var(--brand, #2563eb);
+  border-color: var(--brand, #2563eb);
+  color: #ffffff;
+}
+
+.pos-offer-btn.active {
+  background: var(--brand, #2563eb);
+  border-color: var(--brand, #2563eb);
+  color: #ffffff;
+}
+
+.pos-offer-btn.active:hover {
+  background: var(--brand-hover, #1d4ed8);
+  border-color: var(--brand-hover, #1d4ed8);
+}
+
+.tag-oferta {
+  background: var(--brand-soft, #dbeafe);
+  color: var(--brand-soft-text, #1d4ed8);
+  border: 1px solid var(--brand-border, #bfdbfe);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.offer-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.offer-preset-btn {
+  padding: 7px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--pos-border);
+  background: var(--pos-panel-alt);
+  color: var(--pos-text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.offer-preset-btn:hover {
+  border-color: var(--brand, #2563eb);
+  background: var(--brand-soft, #dbeafe);
+  color: var(--brand-soft-text, #1d4ed8);
 }
 
 .tag-vencido {

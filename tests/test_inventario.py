@@ -356,7 +356,7 @@ def test_vista_html_inventario_protegida():
         assert "Inventario y Semaforo" in res_cajero.text
         assert "btn-nuevo-producto" not in res_cajero.text
 
-        # 3. ADMIN ve /inventario con boton Nuevo producto
+        # 3. ADMIN ve /inventario con boton Nuevo producto y modal de oferta
         assert client.post(
             "/api/v1/auth/login",
             json={"usuario_id": admin["id"], "pin": "1234"},
@@ -364,3 +364,130 @@ def test_vista_html_inventario_protegida():
         res_admin = client.get("/inventario")
         assert res_admin.status_code == 200
         assert "btn-nuevo-producto" in res_admin.text
+        assert "modal-oferta" in res_admin.text
+
+
+def test_ofertas_rapidas_permisos_y_cobro_pos():
+    sufijo = uuid4().hex[:6]
+    manana = (date.today() + timedelta(days=1)).isoformat()
+    ayer = (date.today() - timedelta(days=1)).isoformat()
+
+    with TestClient(app) as client:
+        usuarios = client.get("/api/v1/auth/usuarios").json()
+        admin = next(u for u in usuarios if u["username"] == "admin")
+        assert client.post(
+            "/api/v1/auth/login",
+            json={"usuario_id": admin["id"], "pin": "1234"},
+        ).status_code == 200
+
+        # Asegurar caja abierta
+        caja_actual = client.get("/api/v1/pos/caja/actual").json()
+        if caja_actual is None:
+            assert (
+                client.post("/api/v1/pos/caja/abrir", json={"fondo_inicial": 10000}).status_code
+                == 201
+            )
+
+        # Crear producto de prueba a $1.000
+        res_crear = client.post(
+            "/api/v1/inventario/productos",
+            json={
+                "nombre": f"Yogurt Oferta {sufijo}",
+                "unidad": "UN",
+                "precio_costo": 500,
+                "precio_venta": 1000,
+                "stock_actual": 15,
+                "stock_minimo": 5,
+            },
+        )
+        assert res_crear.status_code == 201
+        prod_id = res_crear.json()["id"]
+
+        # Validaciones: precio oferta >= precio normal o fecha pasada fallan con 400
+        assert (
+            client.patch(
+                f"/api/v1/inventario/productos/{prod_id}/oferta",
+                json={"precio_oferta": 1000},
+            ).status_code
+            == 400
+        )
+        assert (
+            client.patch(
+                f"/api/v1/inventario/productos/{prod_id}/oferta",
+                json={"precio_oferta": 750, "oferta_hasta": ayer},
+            ).status_code
+            == 400
+        )
+
+        # Activar oferta a $750 (-25%) hasta manana
+        res_of = client.patch(
+            f"/api/v1/inventario/productos/{prod_id}/oferta",
+            json={"precio_oferta": 750, "oferta_hasta": manana},
+        )
+        assert res_of.status_code == 200
+        of_data = res_of.json()
+        assert of_data["en_oferta"] is True
+        assert of_data["precio_oferta"] == 750
+        assert of_data["precio_efectivo"] == 750
+        assert of_data["descuento_pct"] == 25
+
+        # Verificar que POS expone precio oferta y cobra $750 x 2 = $1.500
+        prod_pos = client.get(f"/api/v1/pos/productos?q={sufijo}").json()[0]
+        assert prod_pos["en_oferta"] is True
+        assert prod_pos["precio_venta"] == 750
+        assert prod_pos["precio_normal"] == 1000
+
+        res_venta = client.post(
+            "/api/v1/pos/ventas",
+            json={
+                "metodo_pago": "EFECTIVO",
+                "monto_recibido": 2000,
+                "items": [{"producto_id": prod_id, "cantidad": 2}],
+            },
+        )
+        assert res_venta.status_code == 201
+        venta = res_venta.json()
+        assert venta["total"] == 1500
+        assert venta["vuelto"] == 500
+        assert venta["items"][0]["precio_venta_momento"] == 750
+
+        # CAJERO no puede modificar ofertas (403)
+        client.post(
+            "/api/v1/auth/usuarios",
+            json={
+                "nombre": "Cajero Oferta",
+                "username": "cajero_oferta",
+                "pin": "5678",
+                "rol": "CAJERO",
+            },
+        )
+        usuarios = client.get("/api/v1/auth/usuarios").json()
+        cajero = next(u for u in usuarios if u["username"] == "cajero_oferta")
+        assert client.post(
+            "/api/v1/auth/login",
+            json={"usuario_id": cajero["id"], "pin": "5678"},
+        ).status_code == 200
+        assert (
+            client.patch(
+                f"/api/v1/inventario/productos/{prod_id}/oferta",
+                json={"precio_oferta": 600},
+            ).status_code
+            == 403
+        )
+
+        # ADMIN quita oferta -> POS vuelve a precio normal ($1.000)
+        assert client.post(
+            "/api/v1/auth/login",
+            json={"usuario_id": admin["id"], "pin": "1234"},
+        ).status_code == 200
+        res_quitar = client.patch(
+            f"/api/v1/inventario/productos/{prod_id}/oferta",
+            json={"precio_oferta": None, "oferta_hasta": None},
+        )
+        assert res_quitar.status_code == 200
+        assert res_quitar.json()["en_oferta"] is False
+        assert res_quitar.json()["precio_efectivo"] == 1000
+
+        prod_pos_normal = client.get(f"/api/v1/pos/productos?q={sufijo}").json()[0]
+        assert prod_pos_normal["en_oferta"] is False
+        assert prod_pos_normal["precio_venta"] == 1000

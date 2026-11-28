@@ -52,6 +52,11 @@ class ProductoInventarioPublico(BaseModel):
     unidad: str
     precio_costo: int
     precio_venta: int
+    precio_oferta: int | None = None
+    oferta_hasta: date | None = None
+    en_oferta: bool = False
+    precio_efectivo: int
+    descuento_pct: int = 0
     stock_actual: float
     stock_vendible: float
     stock_vencido: float
@@ -110,6 +115,11 @@ class ActualizarProductoRequest(_ProductoBaseRequest):
 
 class CambiarEstadoProductoRequest(BaseModel):
     activo: bool
+
+
+class ActualizarOfertaRequest(BaseModel):
+    precio_oferta: int | None = Field(default=None, gt=0)
+    oferta_hasta: date | None = None
 
 
 class RegistrarMovimientoRequest(BaseModel):

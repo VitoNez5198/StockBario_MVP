@@ -19,6 +19,33 @@ def clasificar_vencimiento(fecha_vencimiento: date | None) -> tuple[str, bool]:
     return "OPTIMO", False
 
 
+def evaluar_oferta(producto: Producto, hoy: date | None = None) -> dict:
+    fecha_ref = hoy or date.today()
+    precio_of = producto.precio_oferta
+    hasta = producto.oferta_hasta
+    vigente = (
+        precio_of is not None
+        and 0 < precio_of < producto.precio_venta
+        and (hasta is None or hasta >= fecha_ref)
+    )
+    if not vigente:
+        return {
+            "en_oferta": False,
+            "precio_efectivo": producto.precio_venta,
+            "precio_oferta": None,
+            "oferta_hasta": None,
+            "descuento_pct": 0,
+        }
+    descuento_pct = int(round((1 - (precio_of / producto.precio_venta)) * 100))
+    return {
+        "en_oferta": True,
+        "precio_efectivo": precio_of,
+        "precio_oferta": precio_of,
+        "oferta_hasta": hasta,
+        "descuento_pct": max(1, descuento_pct),
+    }
+
+
 def _clave_orden_lote(lote: LoteProducto) -> tuple[int, date, int]:
     sin_fecha = 1 if lote.fecha_vencimiento is None else 0
     return (sin_fecha, lote.fecha_vencimiento or date.max, lote.id or 0)

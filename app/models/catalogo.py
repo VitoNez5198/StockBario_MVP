@@ -51,6 +51,8 @@ class Producto(Base):
     unidad: Mapped[str] = mapped_column(String(10), default="UN", nullable=False)
     precio_costo: Mapped[int] = mapped_column(Integer, nullable=False)
     precio_venta: Mapped[int] = mapped_column(Integer, nullable=False)
+    precio_oferta: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    oferta_hasta: Mapped[date | None] = mapped_column(Date, nullable=True)
     stock_actual: Mapped[Decimal] = mapped_column(Numeric(10, 3), default=Decimal("0"), nullable=False)
     stock_minimo: Mapped[Decimal] = mapped_column(Numeric(10, 3), default=Decimal("5"), nullable=False)
     fecha_vencimiento: Mapped[date | None] = mapped_column(Date, nullable=True)

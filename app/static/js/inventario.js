@@ -62,10 +62,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const detLotes = document.getElementById("modal-det-lotes");
   const detMovs = document.getElementById("modal-det-movs");
 
+  const modalOferta = document.getElementById("modal-oferta");
+  const formOferta = document.getElementById("form-oferta");
+  const ofertaTitulo = document.getElementById("modal-oferta-titulo");
+  const ofertaSubtitulo = document.getElementById("modal-oferta-subtitulo");
+  const fOfertaProdId = document.getElementById("oferta-prod-id");
+  const fOfertaPrecio = document.getElementById("oferta-precio");
+  const fOfertaHasta = document.getElementById("oferta-hasta");
+  const ofertaAhorroHint = document.getElementById("oferta-ahorro-hint");
+  const ofertaPresets = document.getElementById("oferta-presets");
+  const btnQuitarOferta = document.getElementById("btn-quitar-oferta");
+
   let productosCache = [];
   let categoriasCache = [];
   let proveedoresCache = [];
   let productoMovActual = null;
+  let productoOfertaActual = null;
   let searchTimer = null;
 
   function escapeHtml(text) {
@@ -246,6 +258,11 @@ document.addEventListener("DOMContentLoaded", () => {
             ? `<div class="inv-lote-note">${p.lotes.length} tandas activas (FEFO)</div>`
             : "";
 
+        const btnOferta = esAdmin
+          ? `<button type="button" class="btn btn-offer-quick ${p.en_oferta ? "btn-offer-active" : ""}" data-action="oferta" data-id="${p.id}" title="${
+              p.en_oferta ? "Editar o quitar oferta" : "Poner en oferta"
+            }"><i data-lucide="percent"></i>${p.en_oferta ? "En oferta" : "Oferta"}</button>`
+          : "";
         const btnEditar = esAdmin
           ? `<button type="button" class="btn-icon" data-action="editar" data-id="${p.id}" title="Editar producto"><i data-lucide="pencil"></i></button>`
           : "";
@@ -255,6 +272,22 @@ document.addEventListener("DOMContentLoaded", () => {
             }"><i data-lucide="${p.activo ? "power-off" : "rotate-ccw"}"></i></button>`
           : "";
 
+        const precioHtml = p.en_oferta
+          ? `
+              <div class="inv-price-row tabular">
+                <strong class="inv-price-offer">${formatMoney(p.precio_oferta)}</strong>
+                <span class="inv-price-old">${formatMoney(p.precio_venta)}</span>
+                <span class="badge badge-oferta">-${p.descuento_pct}%</span>
+              </div>
+              <div class="inv-prod-meta tabular">
+                Costo ${formatMoney(p.precio_costo)}${p.oferta_hasta ? ` · Hasta ${formatFecha(p.oferta_hasta)}` : ""}
+              </div>
+            `
+          : `
+              <div class="tabular"><strong>${formatMoney(p.precio_venta)}</strong></div>
+              <div class="inv-prod-meta tabular">Costo ${formatMoney(p.precio_costo)}</div>
+            `;
+
         return `
           <tr class="${p.activo ? "" : "inv-row-inactive"}">
             <td>
@@ -262,8 +295,7 @@ document.addEventListener("DOMContentLoaded", () => {
               <div class="inv-prod-meta">${metaParts.join(" · ")}</div>
             </td>
             <td>
-              <div class="tabular"><strong>${formatMoney(p.precio_venta)}</strong></div>
-              <div class="inv-prod-meta tabular">Costo ${formatMoney(p.precio_costo)}</div>
+              ${precioHtml}
             </td>
             <td>
               <div class="tabular"><strong>${formatStock(p.stock_actual)}</strong> ${escapeHtml(p.unidad)}</div>
@@ -286,6 +318,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <button type="button" class="btn-icon" data-action="detalle" data-id="${p.id}" title="Ver tandas y movimientos">
                   <i data-lucide="layers"></i>
                 </button>
+                ${btnOferta}
                 ${btnEditar}
                 ${btnToggle}
               </div>
@@ -655,6 +688,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const action = btn.dataset.action;
     if (action === "editar") {
       abrirModalEditarProducto(prod);
+    } else if (action === "oferta") {
+      abrirModalOferta(prod);
     } else if (action === "mov") {
       abrirModalMovimiento(prod);
     } else if (action === "detalle") {
@@ -690,6 +725,97 @@ document.addEventListener("DOMContentLoaded", () => {
       motivo: "Retiro de tanda vencida",
     });
   });
+
+  function actualizarHintOferta() {
+    if (!productoOfertaActual || !ofertaAhorroHint) return;
+    const normal = productoOfertaActual.precio_venta;
+    const val = Number(fOfertaPrecio.value || 0);
+    if (!val || val <= 0) {
+      ofertaAhorroHint.textContent = `Precio normal: ${formatMoney(normal)}`;
+      return;
+    }
+    if (val >= normal) {
+      ofertaAhorroHint.textContent = `Debe ser menor al precio normal (${formatMoney(normal)}).`;
+      return;
+    }
+    const pct = Math.max(1, Math.round((1 - val / normal) * 100));
+    ofertaAhorroHint.textContent = `Descuento: -${pct}% (ahorro ${formatMoney(normal - val)} por ${productoOfertaActual.unidad}).`;
+  }
+
+  function abrirModalOferta(p) {
+    if (!modalOferta) return;
+    productoOfertaActual = p;
+    fOfertaProdId.value = String(p.id);
+    ofertaTitulo.textContent = p.en_oferta ? "Editar oferta" : "Poner en oferta";
+    ofertaSubtitulo.textContent = `${p.nombre} · Precio normal: ${formatMoney(p.precio_venta)}`;
+    fOfertaPrecio.max = String(Math.max(1, p.precio_venta - 1));
+    fOfertaPrecio.value = p.en_oferta ? String(p.precio_oferta) : "";
+    fOfertaHasta.value = p.en_oferta && p.oferta_hasta ? p.oferta_hasta : "";
+    btnQuitarOferta.style.display = p.en_oferta ? "inline-flex" : "none";
+    actualizarHintOferta();
+    modalOferta.classList.add("open");
+    fOfertaPrecio.focus();
+  }
+
+  if (modalOferta) {
+    const cerrarModalOferta = () => {
+      modalOferta.classList.remove("open");
+      productoOfertaActual = null;
+    };
+    document.getElementById("modal-oferta-cerrar").addEventListener("click", cerrarModalOferta);
+    document.getElementById("modal-oferta-cancelar").addEventListener("click", cerrarModalOferta);
+    modalOferta.addEventListener("click", (e) => {
+      if (e.target === modalOferta) cerrarModalOferta();
+    });
+
+    fOfertaPrecio.addEventListener("input", actualizarHintOferta);
+    ofertaPresets.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pct]");
+      if (!btn || !productoOfertaActual) return;
+      const pct = Number(btn.dataset.pct);
+      const normal = productoOfertaActual.precio_venta;
+      let sugerido = Math.round((normal * (1 - pct / 100)) / 10) * 10;
+      if (sugerido >= normal) sugerido = normal - 1;
+      if (sugerido < 1) sugerido = 1;
+      fOfertaPrecio.value = String(sugerido);
+      actualizarHintOferta();
+    });
+
+    formOferta.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const prodId = fOfertaProdId.value;
+      const payload = {
+        precio_oferta: Number(fOfertaPrecio.value),
+        oferta_hasta: fOfertaHasta.value || null,
+      };
+      try {
+        await apiFetch(`/api/v1/inventario/productos/${prodId}/oferta`, {
+          method: "PATCH",
+          body: JSON.stringify(payload),
+        });
+        cerrarModalOferta();
+        showToast("Oferta activada");
+        await recargarTodo();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    btnQuitarOferta.addEventListener("click", async () => {
+      const prodId = fOfertaProdId.value;
+      try {
+        await apiFetch(`/api/v1/inventario/productos/${prodId}/oferta`, {
+          method: "PATCH",
+          body: JSON.stringify({ precio_oferta: null, oferta_hasta: null }),
+        });
+        cerrarModalOferta();
+        showToast("Oferta quitada");
+        await recargarTodo();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+  }
 
   Promise.all([cargarCatalogos(), cargarResumen(), cargarProductos()]).catch((err) => {
     showToast(err.message, "error");

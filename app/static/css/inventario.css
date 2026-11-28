@@ -162,6 +162,86 @@
   margin-top: 4px;
 }
 
+.inv-price-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.inv-price-old {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.inv-price-offer {
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.badge-oferta {
+  background: var(--brand-soft);
+  color: var(--brand-soft-text);
+  border: 1px solid var(--brand-border);
+}
+
+.btn-offer-quick {
+  padding: 5px 10px;
+  font-size: 12.5px;
+  gap: 5px;
+  background: var(--brand-soft);
+  color: var(--brand-soft-text);
+  border: 1px solid var(--brand-border);
+}
+
+.btn-offer-quick svg {
+  width: 14px;
+  height: 14px;
+}
+
+.btn-offer-quick:hover {
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: var(--brand);
+}
+
+.btn-offer-active {
+  background: var(--brand);
+  color: var(--brand-ink);
+  border-color: var(--brand);
+}
+
+.btn-offer-active:hover {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+}
+
+.offer-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.offer-preset-btn {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+
+.offer-preset-btn:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-soft-text);
+}
+
 .inv-modal-wide {
   max-width: 580px;
   max-height: 90vh;

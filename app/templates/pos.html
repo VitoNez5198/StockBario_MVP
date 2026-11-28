@@ -15,10 +15,15 @@
     })();
   </script>
   <link rel="stylesheet" href="/static/css/base.css?v=5">
-  <link rel="stylesheet" href="/static/css/pos.css?v=4">
+  <link rel="stylesheet" href="/static/css/pos.css?v=6">
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <script src="/static/js/ui.js?v=4" defer></script>
-  <script src="/static/js/pos.js?v=3" defer></script>
+  <script>
+    window.POS_CONFIG = {
+      esAdmin: {{ 'true' if usuario and usuario.rol == 'ADMIN' else 'false' }}
+    };
+  </script>
+  <script src="/static/js/pos.js?v=5" defer></script>
 </head>
 <body>
   <div class="pos-shell">
@@ -380,6 +385,47 @@
       </div>
     </div>
   </div>
+
+  <!-- Modal oferta rapida (solo ADMIN) -->
+  {% if usuario and usuario.rol == 'ADMIN' %}
+  <div class="modal-backdrop" id="modal-pos-oferta">
+    <div class="modal-card" style="max-width:400px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="pos-oferta-titulo">Oferta rapida</h2>
+          <p id="pos-oferta-subtitulo" style="font-size:12.5px; color:var(--pos-muted); margin-top:2px;"></p>
+        </div>
+        <button type="button" class="modal-close" id="cerrar-modal-pos-oferta" title="Cerrar">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="form-pos-oferta">
+        <input type="hidden" id="pos-oferta-prod-id">
+        <div class="offer-presets" id="pos-oferta-presets">
+          <button type="button" class="offer-preset-btn" data-pct="10">-10%</button>
+          <button type="button" class="offer-preset-btn" data-pct="20">-20%</button>
+          <button type="button" class="offer-preset-btn" data-pct="30">-30%</button>
+        </div>
+        <div>
+          <label class="cash-field-label" for="pos-oferta-precio">Precio oferta (CLP)</label>
+          <input id="pos-oferta-precio" type="number" min="1" step="1" class="modal-input" required placeholder="Ej: 990">
+          <p id="pos-oferta-hint" style="font-size:12px; color:var(--pos-muted); margin-top:4px;"></p>
+        </div>
+        <div>
+          <label class="cash-field-label" for="pos-oferta-hasta">Valida hasta (opcional)</label>
+          <input id="pos-oferta-hasta" type="date" class="modal-input">
+        </div>
+        <div class="modal-footer" style="justify-content:space-between;">
+          <button type="button" class="pos-btn-danger" id="btn-pos-quitar-oferta" style="display:none;">Quitar oferta</button>
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button type="button" class="pos-btn-sec" id="cancelar-modal-pos-oferta">Cancelar</button>
+            <button type="submit" class="btn-cobrar" style="width:auto; padding:8px 16px;">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% endif %}
 
   <div id="toast-container" class="toast-container"></div>
 </body>

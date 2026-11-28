@@ -206,14 +206,37 @@
       btnCobrar.disabled = !cajaAbierta || !hayItems || enviandoVenta || fiadoInvalido;
     }
 
+    const esAdmin = Boolean(window.POS_CONFIG && window.POS_CONFIG.esAdmin);
+    const modalPosOferta = document.getElementById("modal-pos-oferta");
+    const formPosOferta = document.getElementById("form-pos-oferta");
+    const posOfertaTitulo = document.getElementById("pos-oferta-titulo");
+    const posOfertaSubtitulo = document.getElementById("pos-oferta-subtitulo");
+    const posOfertaProdId = document.getElementById("pos-oferta-prod-id");
+    const posOfertaPrecio = document.getElementById("pos-oferta-precio");
+    const posOfertaHasta = document.getElementById("pos-oferta-hasta");
+    const posOfertaHint = document.getElementById("pos-oferta-hint");
+    const posOfertaPresets = document.getElementById("pos-oferta-presets");
+    const btnPosQuitarOferta = document.getElementById("btn-pos-quitar-oferta");
+    let productoOfertaActual = null;
+
     function renderCategorias() {
       const unicas = [];
+      let totalOfertas = 0;
       productos.forEach((p) => {
         const cat = p.categoria_nombre || "General";
         if (!unicas.includes(cat)) unicas.push(cat);
+        if (p.en_oferta) totalOfertas += 1;
       });
 
       const botones = ['<button type="button" class="cat-tab' + (categoriaActiva === "TODOS" ? " active" : "") + '" data-cat="TODOS">Todos</button>'];
+      if (totalOfertas > 0) {
+        const activeOf = categoriaActiva === "__OFERTAS__" ? " active" : "";
+        botones.push(
+          `<button type="button" class="cat-tab${activeOf}" data-cat="__OFERTAS__">En oferta (${totalOfertas})</button>`
+        );
+      } else if (categoriaActiva === "__OFERTAS__") {
+        categoriaActiva = "TODOS";
+      }
       unicas.forEach((cat) => {
         const active = categoriaActiva === cat ? " active" : "";
         botones.push(
@@ -224,20 +247,27 @@
     }
 
     function badgeProducto(p) {
+      const tags = [];
+      if (p.en_oferta) {
+        tags.push(`<span class="tag-oferta">-${p.descuento_pct}%</span>`);
+      }
       if (p.estado_vencimiento === "VENCIDO") {
-        return '<span class="tag-vencido">VENCIDO</span>';
+        tags.push('<span class="tag-vencido">VENCIDO</span>');
+      } else if (p.estado_vencimiento === "POR_VENCER") {
+        tags.push('<span class="tag-por-vencer">POR VENCER</span>');
       }
-      if (p.estado_vencimiento === "POR_VENCER") {
-        return '<span class="tag-por-vencer">POR VENCER</span>';
-      }
-      return "";
+      return tags.join(" ");
     }
 
     function filtrarProductos() {
       const q = (searchInput.value || "").trim().toLowerCase();
       return productos.filter((p) => {
         const cat = p.categoria_nombre || "General";
-        if (categoriaActiva !== "TODOS" && cat !== categoriaActiva) return false;
+        if (categoriaActiva === "__OFERTAS__") {
+          if (!p.en_oferta) return false;
+        } else if (categoriaActiva !== "TODOS" && cat !== categoriaActiva) {
+          return false;
+        }
         if (!q) return true;
         return (
           p.nombre.toLowerCase().includes(q) ||
@@ -260,19 +290,26 @@
           const bloqueado = p.bloqueado_venta || sinStock;
           const unidadTxt = p.unidad === "KG" ? " (kg)" : "";
           const badge = badgeProducto(p);
+          const precioHtml = p.en_oferta
+            ? `<div class="product-price-wrap"><span class="product-price-offer">${formatMoney(p.precio_venta)}</span><span class="product-price-old">${formatMoney(p.precio_normal)}</span></div>`
+            : `<span class="product-price">${formatMoney(p.precio_venta)}</span>`;
+          const btnOferta = esAdmin
+            ? `<button type="button" class="pos-offer-btn ${p.en_oferta ? "active" : ""}" data-offer-id="${p.id}" title="${p.en_oferta ? "Editar o quitar oferta" : "Poner en oferta"}">${p.en_oferta ? "Editar oferta" : "% Oferta"}</button>`
+            : "";
           return `
-            <button type="button" class="product-card ${bloqueado ? "blocked" : ""}" data-prod-id="${p.id}">
+            <div class="product-card ${bloqueado ? "blocked" : ""}" role="button" tabindex="0" data-prod-id="${p.id}">
               <div class="product-head">
                 <div class="product-title-row">
                   <span class="product-name">${escapeHtml(p.nombre)}${p.nombre.toLowerCase().includes("kg") ? "" : unidadTxt}</span>
-                  ${badge}
+                  <div style="display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end;">${badge}</div>
                 </div>
                 <span class="product-stock">Stock: ${p.stock_actual}</span>
               </div>
               <div class="product-foot">
-                <span class="product-price">${formatMoney(p.precio_venta)}</span>
+                ${precioHtml}
+                ${btnOferta}
               </div>
-            </button>
+            </div>
           `;
         })
         .join("");
@@ -659,7 +696,111 @@
       }
     });
 
+    function actualizarHintPosOferta() {
+      if (!productoOfertaActual || !posOfertaHint) return;
+      const normal = productoOfertaActual.precio_normal;
+      const val = Number(posOfertaPrecio.value || 0);
+      if (!val || val <= 0) {
+        posOfertaHint.textContent = `Precio normal: ${formatMoney(normal)}`;
+        return;
+      }
+      if (val >= normal) {
+        posOfertaHint.textContent = `Debe ser menor a ${formatMoney(normal)}.`;
+        return;
+      }
+      const pct = Math.max(1, Math.round((1 - val / normal) * 100));
+      posOfertaHint.textContent = `Descuento: -${pct}% (ahorro ${formatMoney(normal - val)})`;
+    }
+
+    function abrirModalPosOferta(prod) {
+      if (!modalPosOferta || !prod) return;
+      productoOfertaActual = prod;
+      posOfertaProdId.value = String(prod.id);
+      posOfertaTitulo.textContent = prod.en_oferta ? "Editar oferta" : "Poner en oferta";
+      posOfertaSubtitulo.textContent = `${prod.nombre} · Normal: ${formatMoney(prod.precio_normal)}`;
+      posOfertaPrecio.max = String(Math.max(1, prod.precio_normal - 1));
+      posOfertaPrecio.value = prod.en_oferta ? String(prod.precio_oferta) : "";
+      posOfertaHasta.value = prod.en_oferta && prod.oferta_hasta ? prod.oferta_hasta : "";
+      btnPosQuitarOferta.style.display = prod.en_oferta ? "inline-flex" : "none";
+      actualizarHintPosOferta();
+      modalPosOferta.classList.add("open");
+      posOfertaPrecio.focus();
+    }
+
+    function cerrarModalPosOferta() {
+      if (!modalPosOferta) return;
+      modalPosOferta.classList.remove("open");
+      productoOfertaActual = null;
+      searchInput.focus();
+    }
+
+    if (modalPosOferta) {
+      document.getElementById("cerrar-modal-pos-oferta").addEventListener("click", cerrarModalPosOferta);
+      document.getElementById("cancelar-modal-pos-oferta").addEventListener("click", cerrarModalPosOferta);
+      modalPosOferta.addEventListener("click", (e) => {
+        if (e.target === modalPosOferta) cerrarModalPosOferta();
+      });
+      posOfertaPrecio.addEventListener("input", actualizarHintPosOferta);
+      posOfertaPresets.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-pct]");
+        if (!btn || !productoOfertaActual) return;
+        const pct = Number(btn.dataset.pct);
+        const normal = productoOfertaActual.precio_normal;
+        let sugerido = Math.round((normal * (1 - pct / 100)) / 10) * 10;
+        if (sugerido >= normal) sugerido = normal - 1;
+        if (sugerido < 1) sugerido = 1;
+        posOfertaPrecio.value = String(sugerido);
+        actualizarHintPosOferta();
+      });
+
+      const aplicarCambioOfertaPos = async (prodId, payload, msgOk) => {
+        try {
+          const actualizado = await window.StockBarrio.apiFetch(
+            `/api/v1/inventario/productos/${prodId}/oferta`,
+            { method: "PATCH", body: JSON.stringify(payload) }
+          );
+          const itemCarrito = carrito.find((i) => i.producto_id === Number(prodId));
+          if (itemCarrito) {
+            itemCarrito.precio_venta = actualizado.precio_efectivo;
+            renderCarrito();
+          }
+          cerrarModalPosOferta();
+          window.StockBarrio.showToast(msgOk);
+          await cargarEstadoInicial();
+        } catch (err) {
+          window.StockBarrio.showToast(err.message, "error");
+        }
+      };
+
+      formPosOferta.addEventListener("submit", (e) => {
+        e.preventDefault();
+        aplicarCambioOfertaPos(
+          posOfertaProdId.value,
+          {
+            precio_oferta: Number(posOfertaPrecio.value),
+            oferta_hasta: posOfertaHasta.value || null,
+          },
+          "Oferta activada"
+        );
+      });
+
+      btnPosQuitarOferta.addEventListener("click", () => {
+        aplicarCambioOfertaPos(
+          posOfertaProdId.value,
+          { precio_oferta: null, oferta_hasta: null },
+          "Oferta quitada"
+        );
+      });
+    }
+
     productsGrid.addEventListener("click", (e) => {
+      const offerBtn = e.target.closest("[data-offer-id]");
+      if (offerBtn) {
+        e.stopPropagation();
+        const prod = productos.find((p) => p.id === Number(offerBtn.dataset.offerId));
+        abrirModalPosOferta(prod);
+        return;
+      }
       const card = e.target.closest("[data-prod-id]");
       if (!card) return;
       const prod = productos.find((p) => p.id === Number(card.dataset.prodId));

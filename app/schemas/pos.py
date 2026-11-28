@@ -28,6 +28,11 @@ class ProductoPosPublico(BaseModel):
     categoria_nombre: str | None = None
     unidad: str
     precio_venta: int
+    precio_normal: int
+    precio_oferta: int | None = None
+    oferta_hasta: date | None = None
+    en_oferta: bool = False
+    descuento_pct: int = 0
     stock_actual: float
     stock_minimo: float
     fecha_vencimiento: date | None = None

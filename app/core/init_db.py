@@ -21,11 +21,19 @@ from app.models import (
 
 def _sync_missing_columns() -> None:
     inspector = inspect(engine)
-    if "usuarios" in inspector.get_table_names():
+    tablas = set(inspector.get_table_names())
+    if "usuarios" in tablas:
         columnas = {col["name"] for col in inspector.get_columns("usuarios")}
         if "telefono" not in columnas:
             with engine.begin() as conn:
                 conn.execute(text("ALTER TABLE usuarios ADD COLUMN telefono VARCHAR(30)"))
+    if "productos" in tablas:
+        columnas_prod = {col["name"] for col in inspector.get_columns("productos")}
+        with engine.begin() as conn:
+            if "precio_oferta" not in columnas_prod:
+                conn.execute(text("ALTER TABLE productos ADD COLUMN precio_oferta INTEGER"))
+            if "oferta_hasta" not in columnas_prod:
+                conn.execute(text("ALTER TABLE productos ADD COLUMN oferta_hasta DATE"))
 
 
 def _seed_catalogo_inicial(db: Session, almacen_id: int) -> None:

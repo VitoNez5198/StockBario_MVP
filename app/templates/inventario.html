@@ -2,7 +2,7 @@
 {% block title %}Inventario - StockBarrio{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="/static/css/inventario.css?v=1">
+<link rel="stylesheet" href="/static/css/inventario.css?v=3">
 {% endblock %}
 
 {% block content %}
@@ -320,6 +320,54 @@
     </div>
   </div>
 </div>
+
+{% if es_admin %}
+<div class="modal-backdrop" id="modal-oferta">
+  <div class="modal-card" style="max-width:420px;">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title" id="modal-oferta-titulo">Oferta rapida</h2>
+        <p class="inv-form-hint" id="modal-oferta-subtitulo"></p>
+      </div>
+      <button type="button" class="btn-icon" id="modal-oferta-cerrar" title="Cerrar">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <form id="form-oferta">
+      <input type="hidden" id="oferta-prod-id">
+      <div class="form-group">
+        <label class="form-label">Descuento rapido</label>
+        <div class="offer-presets" id="oferta-presets">
+          <button type="button" class="offer-preset-btn" data-pct="10">-10%</button>
+          <button type="button" class="offer-preset-btn" data-pct="20">-20%</button>
+          <button type="button" class="offer-preset-btn" data-pct="30">-30%</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="oferta-precio">Precio oferta ($)</label>
+        <input class="form-input tabular" id="oferta-precio" type="number" min="1" step="1" required placeholder="Ej: 990">
+        <p class="inv-form-hint" id="oferta-ahorro-hint"></p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="oferta-hasta">Valida hasta (opcional)</label>
+        <input class="form-input tabular" id="oferta-hasta" type="date">
+        <p class="inv-form-hint">Dejar vacio para mantenerla activa hasta quitarla manualmente.</p>
+      </div>
+
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn btn-danger" id="btn-quitar-oferta" style="display:none;">Quitar oferta</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" class="btn btn-secondary" id="modal-oferta-cancelar">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar oferta</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
@@ -328,5 +376,5 @@
     esAdmin: {{ 'true' if es_admin else 'false' }}
   };
 </script>
-<script src="/static/js/inventario.js?v=1" defer></script>
+<script src="/static/js/inventario.js?v=3" defer></script>
 {% endblock %}

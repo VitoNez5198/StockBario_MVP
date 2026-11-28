@@ -5,6 +5,7 @@ from app.core.database import get_db
 from app.core.deps import require_admin, require_user
 from app.models import Usuario
 from app.schemas.inventario import (
+    ActualizarOfertaRequest,
     ActualizarProductoRequest,
     CambiarEstadoProductoRequest,
     CategoriaPublica,
@@ -17,6 +18,7 @@ from app.schemas.inventario import (
     ResumenInventarioPublico,
 )
 from app.services.inventario_service import (
+    actualizar_oferta_producto,
     actualizar_producto,
     cambiar_estado_producto,
     crear_categoria,
@@ -124,6 +126,19 @@ def patch_estado_producto(
     db: Session = Depends(get_db),
 ):
     return cambiar_estado_producto(db, usuario, producto_id, data.activo)
+
+
+@router.patch(
+    "/productos/{producto_id}/oferta",
+    response_model=ProductoInventarioPublico,
+)
+def patch_oferta_producto(
+    producto_id: int,
+    data: ActualizarOfertaRequest,
+    usuario: Usuario = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    return actualizar_oferta_producto(db, usuario, producto_id, data)
 
 
 @router.post(

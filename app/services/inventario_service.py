@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal
 
 from fastapi import HTTPException, status
@@ -15,6 +16,7 @@ from app.models import (
     Usuario,
 )
 from app.schemas.inventario import (
+    ActualizarOfertaRequest,
     ActualizarProductoRequest,
     CrearCategoriaRequest,
     CrearProductoRequest,
@@ -29,6 +31,7 @@ from app.services.lotes_service import (
     clasificar_vencimiento,
     descontar_fefo,
     evaluar_estado_producto,
+    evaluar_oferta,
     obtener_lotes_activos,
     sincronizar_producto_desde_lotes,
 )
@@ -49,6 +52,7 @@ def _serializar_producto(producto: Producto) -> ProductoInventarioPublico:
             )
         )
 
+    oferta = evaluar_oferta(producto)
     return ProductoInventarioPublico(
         id=producto.id,
         codigo_barras=producto.codigo_barras,
@@ -60,6 +64,11 @@ def _serializar_producto(producto: Producto) -> ProductoInventarioPublico:
         unidad=producto.unidad,
         precio_costo=producto.precio_costo,
         precio_venta=producto.precio_venta,
+        precio_oferta=oferta["precio_oferta"],
+        oferta_hasta=oferta["oferta_hasta"],
+        en_oferta=oferta["en_oferta"],
+        precio_efectivo=oferta["precio_efectivo"],
+        descuento_pct=oferta["descuento_pct"],
         stock_actual=float(producto.stock_actual),
         stock_vendible=float(info["stock_vendible"]),
         stock_vencido=float(info["stock_vencido"]),
@@ -343,6 +352,9 @@ def actualizar_producto(
     producto.unidad = data.unidad
     producto.precio_costo = data.precio_costo
     producto.precio_venta = data.precio_venta
+    if producto.precio_oferta is not None and producto.precio_oferta >= producto.precio_venta:
+        producto.precio_oferta = None
+        producto.oferta_hasta = None
     producto.stock_minimo = data.stock_minimo
 
     activos = obtener_lotes_activos(db, producto.id)
@@ -366,6 +378,34 @@ def cambiar_estado_producto(
 ) -> ProductoInventarioPublico:
     producto = _obtener_producto(db, usuario.almacen_id, producto_id)
     producto.activo = activo
+    db.commit()
+    return _serializar_producto(_obtener_producto(db, usuario.almacen_id, producto.id))
+
+
+def actualizar_oferta_producto(
+    db: Session,
+    usuario: Usuario,
+    producto_id: int,
+    data: ActualizarOfertaRequest,
+) -> ProductoInventarioPublico:
+    producto = _obtener_producto(db, usuario.almacen_id, producto_id)
+    if data.precio_oferta is None:
+        producto.precio_oferta = None
+        producto.oferta_hasta = None
+    else:
+        if data.precio_oferta >= producto.precio_venta:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="El precio oferta debe ser menor al precio de venta normal",
+            )
+        if data.oferta_hasta is not None and data.oferta_hasta < date.today():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="La fecha limite de oferta no puede ser anterior a hoy",
+            )
+        producto.precio_oferta = data.precio_oferta
+        producto.oferta_hasta = data.oferta_hasta
+
     db.commit()
     return _serializar_producto(_obtener_producto(db, usuario.almacen_id, producto.id))
 
