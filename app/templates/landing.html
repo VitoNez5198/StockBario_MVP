@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockBarrio — POS e Inventario para Almacenes de Barrio</title>
+  <meta name="description" content="Atiende en menos de 10 segundos y deja de perder plata por vencidos. POS web, inventario FEFO, ofertas en 1 clic, libreta de fiados y pedidos por WhatsApp.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/landing.css?v=1">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="/static/js/landing.js?v=1" defer></script>
+</head>
+<body>
+  <div class="scroll-progress" id="scroll-progress"></div>
+
+  <!-- Navbar sticky -->
+  <header class="land-nav" id="land-nav">
+    <div class="land-container land-nav-inner">
+      <a href="/inicio" class="land-brand">
+        <span class="land-brand-badge">SB</span>
+        <span class="land-brand-name">StockBarrio</span>
+      </a>
+
+      <nav class="land-nav-links" aria-label="Secciones">
+        <a href="#dolores">Beneficios</a>
+        <a href="#funciones">Funciones</a>
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#precios">Precio</a>
+        <a href="#faq">Dudas</a>
+      </nav>
+
+      <div class="land-nav-actions">
+        <a href="/cuenta" class="l-btn l-btn-secondary">Iniciar sesión</a>
+        <a href="/cuenta?tab=registro" class="l-btn l-btn-primary">Crear cuenta gratis</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO SECTION -->
+    <section class="hero-sec">
+      <div class="land-container hero-grid">
+        <div class="reveal reveal-left">
+          <span class="eyebrow eyebrow-pill">
+            <span class="eyebrow-dot"></span>
+            POS &amp; Inventario para almacenes de barrio
+          </span>
+
+          <h1 class="hero-title">
+            Atiende en menos de 10 segundos y deja de perder plata por vencidos.
+          </h1>
+
+          <p class="hero-sub">
+            Controla tu caja, inventario con alertas de vencimiento FEFO, libreta digital de fiados y pedidos automáticos por WhatsApp desde cualquier computador.
+          </p>
+
+          <div class="hero-ctas">
+            <a href="/cuenta?tab=registro" class="l-btn l-btn-primary l-btn-lg">
+              Crear cuenta gratis
+              <i data-lucide="arrow-right"></i>
+            </a>
+            <a href="/cuenta" class="l-btn l-btn-secondary l-btn-lg">
+              Iniciar sesión
+            </a>
+          </div>
+
+          <div class="hero-trust">
+            <span><i data-lucide="globe"></i>Sin instalar programas</span>
+            <span><i data-lucide="scan-barcode"></i>Lector USB &amp; impresora 80mm</span>
+            <span><i data-lucide="receipt"></i>Comprobantes y tickets de venta</span>
+          </div>
+        </div>
+
+        <!-- Mockup interactivo del POS -->
+        <div class="pos-mock-window reveal reveal-right" data-delay="120" aria-label="Vista previa interactiva de StockBarrio POS">
+          <div class="mock-topbar">
+            <div class="mock-dots">
+              <i style="background:#ef4444;"></i>
+              <i style="background:#f59e0b;"></i>
+              <i style="background:#22c55e;"></i>
+              <span class="mono" style="margin-left:8px; opacity:0.85;">STOCKBARRIO POS — CAJA 01</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="mock-status-pill">● Caja abierta</span>
+              <span class="mono" id="mock-clock">15:42:09</span>
+            </div>
+          </div>
+
+          <div class="mock-body">
+            <div class="mock-left">
+              <div class="mock-search">
+                <span>Buscar producto o escanear código...</span>
+                <span class="mock-kbd">F2</span>
+              </div>
+
+              <div class="mock-cats">
+                <span class="mock-cat active">TODOS</span>
+                <span class="mock-cat">BEBIDAS Y LÁCTEOS</span>
+                <span class="mock-cat">PANADERÍA</span>
+                <span class="mock-cat">ABARROTES</span>
+              </div>
+
+              <div class="mock-grid">
+                <div class="mock-tile" data-mock-add="leche" data-mock-name="Leche Colun Entera 1L" data-mock-price="1190" data-mock-unit="UN">
+                  <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                      <span class="mock-tag warn">VENCE EN 3D</span>
+                      <span class="mono" style="font-size:10px; color:var(--land-soft);">x18</span>
+                    </div>
+                    <div class="mock-tile-name">Leche Colun Entera 1L</div>
+                  </div>
+                  <div class="mock-tile-foot">
+                    <span class="mock-price">$1.190</span>
+                    <button type="button" class="mock-plus" aria-label="Agregar Leche">+</button>
+                  </div>
+                </div>
+
+                <div class="mock-tile" data-mock-add="coca" data-mock-name="Coca-Cola Sin Azúcar 1.5L" data-mock-price="1890" data-mock-unit="UN">
+                  <div>
+                    <span class="mock-tag ok">STOCK 24 UN</span>
+                    <div class="mock-tile-name">Coca-Cola Sin Azúcar 1.5L</div>
+                  </div>
+                  <div class="mock-tile-foot">
+                    <span class="mock-price">$1.890</span>
+                    <button type="button" class="mock-plus" aria-label="Agregar Coca-Cola">+</button>
+                  </div>
+                </div>
+
+                <div class="mock-tile" data-mock-add="pan" data-mock-name="Pan Marraqueta" data-mock-price="1950" data-mock-unit="kg">
+                  <div>
+                    <span class="mock-tag info">VENTA POR KILO / GRANEL</span>
+                    <div class="mock-tile-name">Pan Marraqueta (kg)</div>
+                  </div>
+                  <div class="mock-tile-foot">
+                    <span class="mock-price">$1.950</span>
+                    <button type="button" class="mock-plus" aria-label="Agregar Pan">+</button>
+                  </div>
+                </div>
+
+                <div class="mock-tile" data-mock-add="omo" data-mock-name="Detergente Omo 800g" data-mock-price="2490" data-mock-unit="UN">
+                  <div>
+                    <span class="mock-tag offer">OFERTA -20%</span>
+                    <div class="mock-tile-name">Detergente Omo 800g</div>
+                  </div>
+                  <div class="mock-tile-foot">
+                    <div>
+                      <span class="mock-price" style="color:var(--land-brand);">$2.490</span>
+                      <span class="mock-price-old">$3.110</span>
+                    </div>
+                    <button type="button" class="mock-plus" aria-label="Agregar Detergente">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mock-right">
+              <div>
+                <div class="mock-ticket-head">
+                  <span>TICKET ACTIVO #1042</span>
+                  <span class="mono" style="color:var(--land-brand);" id="mock-count">3 items</span>
+                </div>
+                <div class="mock-items" id="mock-items" style="margin-top:8px;"></div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div class="mock-totals">
+                  <div class="mock-total-line"><span>Subtotal</span><span class="mono" id="mock-subtotal">$6.470</span></div>
+                  <div class="mock-total-line"><span>IVA Incluido (19%)</span><span class="mono" id="mock-iva">$1.033</span></div>
+                  <div class="mock-total-line" style="margin-top:2px;">
+                    <strong style="color:var(--land-text);">TOTAL</strong>
+                    <span class="mock-total-big" id="mock-total">$6.470</span>
+                  </div>
+                </div>
+
+                <div class="mock-pay-row">
+                  <button type="button" class="mock-pay-btn active">EFECTIVO</button>
+                  <button type="button" class="mock-pay-btn">DÉBITO</button>
+                  <button type="button" class="mock-pay-btn">FIADO</button>
+                </div>
+
+                <div class="mock-bills-row">
+                  <button type="button" class="mock-bill-btn">$1.000</button>
+                  <button type="button" class="mock-bill-btn">$5.000</button>
+                  <button type="button" class="mock-bill-btn active">$10.000</button>
+                  <button type="button" class="mock-bill-btn">Exacto</button>
+                </div>
+
+                <button type="button" class="mock-charge-btn" id="btn-mock-charge">
+                  Cobrar e Imprimir [F9]
+                </button>
+                <div class="mock-feedback" id="mock-feedback"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 4-ITEM TRUST STRIP -->
+    <section class="trust-sec">
+      <div class="land-container">
+        <div class="trust-bar reveal">
+          <div class="trust-item">
+            <span class="trust-icon"><i data-lucide="cloud"></i></span>
+            <div>
+              <h3>100% Web en la nube</h3>
+              <p>Sin servidores ni descargas, accede desde Chrome o Edge.</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon"><i data-lucide="printer"></i></span>
+            <div>
+              <h3>Tickets térmicos 80mm</h3>
+              <p>Impresión instantánea con cualquier térmica ESC/POS.</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon"><i data-lucide="store"></i></span>
+            <div>
+              <h3>Multi-local central</h3>
+              <p>Administra 2 o más sucursales con una sola cuenta maestra.</p>
+            </div>
+          </div>
+          <div class="trust-item">
+            <span class="trust-icon"><i data-lucide="file-spreadsheet"></i></span>
+            <div>
+              <h3>Exportación Excel (.xlsx)</h3>
+              <p>Descarga tus ventas, arqueos de caja y stock con 1 clic.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 3 DAILY PROBLEMS SOLVED -->
+    <section class="section-pad" id="dolores">
+      <div class="land-container">
+        <div class="sec-head reveal">
+          <span class="eyebrow">DISEÑADO PARA EL DÍA A DÍA CHILENO</span>
+          <h2 class="sec-title">Resuelve los 3 dolores diarios de tu almacén</h2>
+          <p class="sec-sub">Menos merma en bodega, cero deudas perdidas en cuadernos viejos y pedidos automáticos al por mayor.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="pain-card reveal" data-delay="0">
+            <div>
+              <span class="eyebrow">SEMÁFORO FEFO</span>
+              <h3>Adiós a la merma por vencimiento</h3>
+              <p>Control de caducidad automático. El sistema te avisa antes de que venza la mercadería y genera ofertas con 1 clic para recuperar el costo sin botar comida.</p>
+            </div>
+            <div class="mini-widget">
+              <div class="mini-widget-top">
+                <strong style="font-size:13.5px;">Yogurt Soprole Batido 120g</strong>
+                <span class="mock-tag warn">Vence hoy</span>
+              </div>
+              <span class="mono" style="font-size:12px; color:var(--land-soft);">Lote #994 · 14 unidades</span>
+              <button type="button" class="mini-btn" id="btn-demo-oferta">Rebajar a $290</button>
+            </div>
+          </article>
+
+          <article class="pain-card reveal" data-delay="100">
+            <div>
+              <span class="eyebrow">CRÉDITO Y ABONOS</span>
+              <h3>Libreta de fiados sin pérdidas</h3>
+              <p>Asigna cupos por vecino de confianza, registra cobros al instante desde la caja y lleva el historial de abonos sin cuadernos rotos ni confusiones en el saldo.</p>
+            </div>
+            <div class="mini-widget">
+              <div class="mini-widget-top">
+                <div>
+                  <strong style="font-size:13.5px; display:block;">Sra. Marta Gómez</strong>
+                  <span class="mono" style="font-size:11.5px; color:var(--land-soft);">Cupo máx: $30.000</span>
+                </div>
+                <strong class="mono" style="font-size:16px; color:var(--land-brand);">$14.200</strong>
+              </div>
+              <div style="height:6px; background:#e2e8f0; border-radius:999px; overflow:hidden;">
+                <div style="width:47%; height:100%; background:var(--land-brand); border-radius:999px;"></div>
+              </div>
+              <span style="font-size:11.5px; color:var(--land-soft);">Último abono: $10.000</span>
+            </div>
+          </article>
+
+          <article class="pain-card reveal" data-delay="200">
+            <div>
+              <span class="eyebrow">REPOSICIÓN WHATSAPP</span>
+              <h3>Pedidos a distribuidores en segundos</h3>
+              <p>Calcula en automático qué falta comprar por stock crítico, agrupa la lista por preventista o distribuidora y genera el mensaje formateado listo para WhatsApp.</p>
+            </div>
+            <div class="mini-widget">
+              <div class="mini-widget-top">
+                <strong style="font-size:13px;">Distribuidora San Pablo</strong>
+                <span class="mock-tag ok">LISTO PARA ENVIAR</span>
+              </div>
+              <p style="font-size:12px; color:var(--land-muted); font-style:italic; line-height:1.45;">
+                "Hola Don Carlos, pedido semanal:<br>• 4 bandejas Coca-Cola 1.5L<br>• 2 cajas Aceite Belmont 900ml"
+              </p>
+              <a href="/cuenta?tab=registro" class="mini-btn wa" style="text-align:center; text-decoration:none;">Enviar por WhatsApp</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. COMPLETE FEATURE GRID 2x3 -->
+    <section class="section-pad section-alt" id="funciones">
+      <div class="land-container">
+        <div class="sec-head reveal">
+          <span class="eyebrow">HERRAMIENTAS OPERACIONALES</span>
+          <h2 class="sec-title">Todo lo que necesitas en un solo lugar</h2>
+          <p class="sec-sub">Diseñado con la velocidad y simpleza que exige la caja de un minimarket chileno.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="feat-card reveal" data-delay="0">
+            <div>
+              <span class="trust-icon"><i data-lucide="zap"></i></span>
+              <h3>Punto de Venta Ultra-rápido</h3>
+              <p>Venta por código de barra o teclado numérico en menos de 10 segundos por cliente. Compatible con lectores láser USB y venta a granel por kilo.</p>
+            </div>
+            <span class="feat-pill">Atajos F1 · F2 · F8 · F9</span>
+          </article>
+
+          <article class="feat-card reveal" data-delay="70">
+            <div>
+              <span class="trust-icon"><i data-lucide="layers"></i></span>
+              <h3>Inventario y Tandas FEFO</h3>
+              <p>Trazabilidad estricta por lotes. El sistema prioriza la salida del producto más cercano a vencer y te notifica automáticamente en el inicio.</p>
+            </div>
+            <span class="feat-pill">Alertas a 15, 7 y 3 días</span>
+          </article>
+
+          <article class="feat-card reveal" data-delay="140">
+            <div>
+              <span class="trust-icon"><i data-lucide="percent"></i></span>
+              <h3>Ofertas Rápidas en 1 Clic</h3>
+              <p>Crea promociones de remate instantáneas (-10%, -20%, -30%) para productos con fecha corta desde Inventario o directo en el POS.</p>
+            </div>
+            <span class="feat-pill">Recuperación de costo</span>
+          </article>
+
+          <article class="feat-card reveal" data-delay="0">
+            <div>
+              <span class="trust-icon"><i data-lucide="wallet"></i></span>
+              <h3>Caja y Arqueo Z en Vivo</h3>
+              <p>Monitorea ventas en efectivo, débito, transferencia y abonos de fiado con cálculo en vivo del efectivo esperado y cierre de turno exacto.</p>
+            </div>
+            <span class="feat-pill">Cuadratura en tiempo real</span>
+          </article>
+
+          <article class="feat-card reveal" data-delay="70">
+            <div>
+              <span class="trust-icon"><i data-lucide="truck"></i></span>
+              <h3>Compras y Reposición</h3>
+              <p>Sugerencia automática de abastecimiento agrupada por distribuidora, con cantidades editables y texto listo para WhatsApp.</p>
+            </div>
+            <span class="feat-pill">WhatsApp preventistas</span>
+          </article>
+
+          <article class="feat-card reveal" data-delay="140">
+            <div>
+              <span class="trust-icon"><i data-lucide="bar-chart-3"></i></span>
+              <h3>Reportes Comerciales y Excel</h3>
+              <p>Descubre tu margen de ganancia neto real, tus productos estrella y descarga planillas limpias en Excel con 3 hojas para tu contador.</p>
+            </div>
+            <span class="feat-pill">Exportación .xlsx limpia</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 3 STEP ONBOARDING -->
+    <section class="section-pad" id="como-funciona">
+      <div class="land-container">
+        <div class="sec-head reveal">
+          <span class="eyebrow">PASO A PASO</span>
+          <h2 class="sec-title">Empieza a operar en 3 sencillos pasos</h2>
+          <p class="sec-sub">Sin técnicos costosos ni configuraciones complejas. Tu local listo hoy mismo.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="step-card reveal" data-delay="0">
+            <div class="step-num">01</div>
+            <h3>Crea tu cuenta</h3>
+            <p>Regístrate en 30 segundos sin tarjetas de crédito obligatorias. Obtienes acceso total e inmediato a todas las funciones sin restricciones.</p>
+            <span class="step-tag">30 días gratis sin tarjeta</span>
+          </article>
+
+          <article class="step-card reveal" data-delay="100">
+            <div class="step-num">02</div>
+            <h3>Configura local y cajeros</h3>
+            <p>Crea tu almacén y los accesos por PIN rápido para tus cajeros, conecta tu lector de código de barras USB y carga tus productos en minutos.</p>
+            <span class="step-tag">PIN de 4 dígitos por turno</span>
+          </article>
+
+          <article class="step-card reveal" data-delay="200">
+            <div class="step-num">03</div>
+            <h3>Vende sin interrupciones</h3>
+            <p>Abre turno y empieza a cobrar. El equipo recuerda tu local automáticamente, asegurando continuidad incluso tras reinicios o cortes de luz.</p>
+            <span class="step-tag">Respaldo constante en la nube</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. TESTIMONIALS -->
+    <section class="section-pad section-alt">
+      <div class="land-container">
+        <div class="sec-head reveal">
+          <span class="eyebrow">HISTORIAS DE NUESTRO BARRIO</span>
+          <h2 class="sec-title">Lo que dicen los almaceneros que ya cambiaron su forma de vender</h2>
+          <p class="sec-sub">Historias reales de comerciantes que ordenaron su negocio, controlaron sus fiados y ahorraron horas de trabajo.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="testi-card reveal" data-delay="0">
+            <span class="testi-metric">-92% EN MERMA MENSUAL</span>
+            <p class="testi-quote">"El semáforo de vencimiento FEFO me salvó la vida con los lácteos y cecinas. Antes botaba fácil $80.000 al mes en productos vencidos; hoy con la alerta creo la oferta en 1 clic y recupero el costo antes de que caduquen."</p>
+            <div class="testi-author">
+              <strong>Don Pedro Morales</strong>
+              <span>Almacén y Botillería Los Copihues · Maipú, Santiago</span>
+            </div>
+          </article>
+
+          <article class="testi-card reveal" data-delay="100">
+            <span class="testi-metric">100% DE FIADOS COBRADOS AL DÍA</span>
+            <p class="testi-quote">"Tenía terror de dejar la libreta de fiados porque los vecinos se podían molestar, pero con StockBarrio les fijé un cupo claro y llevo cada abono ordenado. Ya no hay discusiones ni plata perdida en hojas rotas."</p>
+            <div class="testi-author">
+              <strong>Sra. Elena Sanhueza</strong>
+              <span>Minimarket Doña Elena · Villa Alemana, Valparaíso</span>
+            </div>
+          </article>
+
+          <article class="testi-card reveal" data-delay="200">
+            <span class="testi-metric">VENTAS EN &lt; 10 SEGUNDOS</span>
+            <p class="testi-quote">"Lo que más me sorprendió fue la velocidad en caja: con el lector USB y los atajos del teclado atiendo a la gente en menos de 10 segundos en la hora punta del pan. Y hacer el pedido por WhatsApp me ahorra 2 horas los lunes."</p>
+            <div class="testi-author">
+              <strong>Claudio Fuentes</strong>
+              <span>Market Don Claudio · Concepción, Biobío</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PRICING -->
+    <section class="section-pad" id="precios">
+      <div class="land-container">
+        <div class="sec-head reveal">
+          <span class="eyebrow">PRECIOS CLAROS Y TRANSPARENTES</span>
+          <h2 class="sec-title">Un solo plan, sin letra chica.</h2>
+          <p class="sec-sub">Sin comisiones por venta, sin planes recortados ni contratos forzados. Pruébalo un mes completo sin pagar nada.</p>
+        </div>
+
+        <div class="pricing-wrap reveal reveal-scale">
+          <div class="pricing-top">
+            <div>
+              <span class="eyebrow eyebrow-pill">30 DÍAS GRATIS SIN TARJETA DE CRÉDITO</span>
+              <h3 style="font-family:var(--font-display); font-size:24px; font-weight:700; margin-top:12px;">Plan Total Minimarket</h3>
+              <p style="font-size:14px; color:var(--land-muted); margin-top:4px;">Todas las funciones activas desde el día 1, sin bloqueos ni pagos extra.</p>
+            </div>
+            <div style="text-align:right;">
+              <div class="pricing-price">$14.990</div>
+              <div style="font-size:13px; color:var(--land-soft); margin-top:4px;">/ mes por local · IVA incluido</div>
+            </div>
+          </div>
+
+          <div class="pricing-branch-box">
+            <div>
+              <strong style="font-size:14px; display:block;">¿Tienes más de un local?</strong>
+              <span style="font-size:13px; color:var(--land-muted);">Controla todas tus sucursales con una sola cuenta maestra.</span>
+            </div>
+            <span class="mono" style="font-weight:700; color:var(--land-brand-dark); font-size:14px;">+$9.990 / mes por sucursal extra</span>
+          </div>
+
+          <span class="eyebrow">TODO INCLUIDO EN TU SUSCRIPCIÓN:</span>
+          <ul class="pricing-list">
+            <li><i data-lucide="check-circle-2"></i>POS ilimitado y comprobantes 80mm</li>
+            <li><i data-lucide="check-circle-2"></i>Inventario FEFO y ofertas en 1 clic</li>
+            <li><i data-lucide="check-circle-2"></i>Libreta digital de fiados y abonos</li>
+            <li><i data-lucide="check-circle-2"></i>Compras sugeridas por WhatsApp</li>
+            <li><i data-lucide="check-circle-2"></i>Caja y Arqueo Z en vivo</li>
+            <li><i data-lucide="check-circle-2"></i>Reportes comerciales y Excel (.xlsx)</li>
+            <li><i data-lucide="check-circle-2"></i>Cajeros ilimitados con PIN</li>
+            <li><i data-lucide="check-circle-2"></i>Soporte directo por WhatsApp</li>
+          </ul>
+
+          <a href="/cuenta?tab=registro" class="l-btn l-btn-primary l-btn-lg" style="width:100%;">
+            Empezar mis 30 días gratis
+            <i data-lucide="arrow-right"></i>
+          </a>
+
+          <div class="pricing-guarantees">
+            <span>✓ Sin tarjeta de crédito</span>
+            <span>✓ Cancelas en cualquier momento</span>
+            <span>✓ Configuración en 5 minutos</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FAQ -->
+    <section class="section-pad section-alt" id="faq">
+      <div class="land-container">
+        <div class="sec-head reveal">
+          <span class="eyebrow">RESOLVEMOS TUS DUDAS</span>
+          <h2 class="sec-title">Preguntas frecuentes sobre comprobantes y hardware</h2>
+          <p class="sec-sub">Todo lo que necesitas saber sobre tickets, impresoras térmicas, lectores y funcionamiento de tu almacén.</p>
+        </div>
+
+        <div class="faq-list reveal">
+          <div class="faq-item open">
+            <button type="button" class="faq-q">
+              ¿Cómo funciona la emisión de tickets y comprobantes?
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-a-wrap"><div class="faq-a">
+              <p>StockBarrio genera comprobantes internos detallados al instante con cada cobro en caja. Puedes imprimir tickets térmicos de 80mm de forma directa o revisar y reimprimir cualquier venta desde el historial del turno.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              ¿Qué impresora térmica necesito? ¿Sirve la que ya tengo?
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-a-wrap"><div class="faq-a">
+              <p>Sirve prácticamente cualquier impresora térmica de 80mm o 58mm con conexión USB o red (Epson, Xprinter, Bixolon, 3nStar, Bematech, etc.). Funciona directo desde Chrome o Edge, y con modo Kiosco imprime sin ventanas emergentes.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              ¿Qué tipo de lector de código de barras es compatible?
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-a-wrap"><div class="faq-a">
+              <p>Cualquier lector láser 1D o 2D (con cable USB o inalámbrico por dongle USB). Opera en emulación de teclado estándar, agregando el producto al ticket en milisegundos sin configuraciones complejas.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              ¿Cómo controlo las deudas y abonos de mis vecinos?
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-a-wrap"><div class="faq-a">
+              <p>Cada cliente fiado tiene su ficha con cupo máximo configurable. Al cobrar en caja seleccionas "Fiado" (Alt+4), el sistema valida el cupo disponible automáticamente y cada abono queda registrado en el historial y en la cuadratura de Caja Z.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              ¿Qué pasa si se corta la luz o reinicio el computador del almacén?
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-a-wrap"><div class="faq-a">
+              <p>Todos los datos quedan respaldados en la nube en tiempo real. Además, StockBarrio recuerda automáticamente tu local vinculado en el equipo (hasta 180 días), así que al volver a encender el PC entras directo al PIN de tu caja sin volver a configurar nada.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q">
+              ¿Necesito un computador caro o especial para usar StockBarrio?
+              <i data-lucide="chevron-down"></i>
+            </button>
+            <div class="faq-a-wrap"><div class="faq-a">
+              <p>No. Al ser 100% web en la nube, es muy liviano y funciona fluido en cualquier computador de escritorio básico, notebook o All-in-One que tenga Google Chrome o Microsoft Edge instalado.</p>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. FINAL CTA BANNER -->
+    <section class="section-pad">
+      <div class="land-container">
+        <div class="cta-banner reveal reveal-scale">
+          <div>
+            <span class="eyebrow">COMIENZA HOY MISMO</span>
+            <h2>Ordena tu almacén hoy mismo y recupera el control de tu negocio.</h2>
+            <p>Únete a los almaceneros y minimarkets que ya dejaron el cuaderno y optimizaron sus ventas diarias con StockBarrio.</p>
+            <div class="hero-trust" style="margin-top:14px;">
+              <span>✓ Prueba sin costo por 30 días</span>
+              <span>✓ Sin contratos de permanencia</span>
+              <span>✓ Soporte directo por WhatsApp</span>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px; min-width:240px;">
+            <a href="/cuenta?tab=registro" class="l-btn l-btn-primary l-btn-lg" style="width:100%;">
+              Empezar mis 30 días gratis
+              <i data-lucide="arrow-right"></i>
+            </a>
+            <a href="/cuenta" class="l-btn l-btn-secondary" style="width:100%;">
+              Ya tengo cuenta
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="land-footer">
+    <div class="land-container land-footer-inner">
+      <div class="land-brand">
+        <span class="land-brand-badge" style="width:28px; height:28px; font-size:12px;">SB</span>
+        <span class="land-brand-name" style="font-size:15px;">StockBarrio</span>
+      </div>
+      <span>Plataforma Web SaaS de Inventario y Punto de Venta · Chile</span>
+      <div style="display:flex; gap:16px;">
+        <a href="/cuenta" style="color:var(--land-muted); text-decoration:none;">Iniciar sesión</a>
+        <a href="/cuenta?tab=registro" style="color:var(--land-brand); font-weight:600; text-decoration:none;">Crear cuenta</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

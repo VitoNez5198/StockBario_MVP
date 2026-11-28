@@ -142,3 +142,9 @@ def test_registro_cuenta_locales_y_aislamiento_multilocal():
         assert res_pin_html.status_code == 200
         assert f"Minimarket Norte {sufijo}" in res_pin_html.text
         assert "Cambiar de local" in res_pin_html.text
+
+        # 10. Landing publica en /inicio
+        res_landing = client.get("/inicio")
+        assert res_landing.status_code == 200
+        assert "Plan Total Minimarket" in res_landing.text
+        assert "$14.990" in res_landing.text

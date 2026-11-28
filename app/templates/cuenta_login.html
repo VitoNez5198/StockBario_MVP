@@ -11,42 +11,158 @@
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
   <script src="/static/js/ui.js?v=4" defer></script>
   <style>
-    .auth-page {
+    .cuenta-shell {
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(620px 360px at 14% 18%, rgba(37, 99, 235, 0.08), transparent 70%),
+        var(--bg);
+    }
+    .cuenta-topbar {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .cuenta-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .cuenta-brand strong {
+      font-family: "Outfit", sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .cuenta-main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 440px);
+      gap: 48px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .cuenta-main {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding-top: 8px;
+      }
+      .cuenta-info {
+        order: 2;
+      }
+    }
+    .cuenta-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: var(--brand-soft-text);
+      font-family: "Space Grotesk", "Outfit", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .cuenta-title {
+      font-family: "Outfit", sans-serif;
+      font-size: clamp(28px, 3.4vw, 38px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      margin-top: 14px;
+    }
+    .cuenta-sub {
+      font-size: 15.5px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      max-width: 480px;
+      line-height: 1.55;
+    }
+    .cuenta-benefits {
+      list-style: none;
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .cuenta-benefits li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .cuenta-benefit-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: var(--brand-soft-text);
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      position: relative;
+      flex-shrink: 0;
     }
-    .auth-theme-btn {
-      position: fixed;
-      top: 18px;
-      right: 18px;
+    .cuenta-benefit-ico svg {
+      width: 17px;
+      height: 17px;
+    }
+    .cuenta-benefits strong {
+      display: block;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .cuenta-benefits span {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .cuenta-trust-box {
+      margin-top: 24px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .cuenta-trust-box svg {
+      width: 16px;
+      height: 16px;
+      color: var(--brand);
+      flex-shrink: 0;
     }
     .auth-card {
       width: 100%;
-      max-width: 420px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 28px;
       box-shadow: var(--shadow-md);
+      animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .auth-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .auth-brand h1 {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-    .auth-brand p {
-      font-size: 13px;
-      color: var(--text-muted);
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .auth-tabs {
       display: grid;
@@ -56,7 +172,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 4px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
     .auth-tab {
       border: none;
@@ -68,6 +184,7 @@
       padding: 8px 10px;
       border-radius: 5px;
       cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
     }
     .auth-tab.active {
       background: var(--brand);
@@ -81,66 +198,137 @@
       color: var(--text-muted);
       line-height: 1.45;
     }
+    .cuenta-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 24px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .cuenta-footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
-  <main class="auth-page">
-    <button type="button" id="theme-toggle" class="btn-icon auth-theme-btn" title="Cambiar tema">
-      <span data-icon="moon"><i data-lucide="moon"></i></span>
-      <span data-icon="sun" style="display:none;"><i data-lucide="sun"></i></span>
-    </button>
+  <div class="cuenta-shell">
+    <header class="cuenta-topbar">
+      <a href="/inicio" class="cuenta-brand">
+        <span class="brand-icon" style="width:36px; height:36px; font-size:14px;">SB</span>
+        <strong>StockBarrio</strong>
+      </a>
 
-    <section class="auth-card">
-      <div class="auth-brand">
-        <span class="brand-icon" style="width:42px; height:42px; font-size:16px;">SB</span>
-        <div>
-          <h1>StockBarrio</h1>
-          <p>Gestion de almacenes y Punto de Venta</p>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <a href="/inicio" class="btn btn-secondary" style="padding:7px 12px; font-size:13px;">
+          <i data-lucide="arrow-left"></i>
+          Volver al inicio
+        </a>
+        <button type="button" id="theme-toggle" class="btn-icon" title="Cambiar tema">
+          <span data-icon="moon"><i data-lucide="moon"></i></span>
+          <span data-icon="sun" style="display:none;"><i data-lucide="sun"></i></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="cuenta-main">
+      <div class="cuenta-info">
+        <span class="cuenta-eyebrow">30 dias gratis sin tarjeta</span>
+        <h1 class="cuenta-title">Ordena tu almacen y vende en menos de 10 segundos.</h1>
+        <p class="cuenta-sub">
+          Accede a tus locales desde una sola cuenta maestra. Controla caja, vencimientos FEFO, ofertas, fiados y pedidos por WhatsApp.
+        </p>
+
+        <ul class="cuenta-benefits">
+          <li>
+            <span class="cuenta-benefit-ico"><i data-lucide="zap"></i></span>
+            <div>
+              <strong>POS rapido con lector USB y ticket 80mm</strong>
+              <span>Atiende sin trabas con atajos de teclado y billetes rapidos.</span>
+            </div>
+          </li>
+          <li>
+            <span class="cuenta-benefit-ico"><i data-lucide="shield-check"></i></span>
+            <div>
+              <strong>Semaforo FEFO y ofertas en 1 clic</strong>
+              <span>Evita perder mercaderia por vencimiento y recupera tu costo a tiempo.</span>
+            </div>
+          </li>
+          <li>
+            <span class="cuenta-benefit-ico"><i data-lucide="monitor-check"></i></span>
+            <div>
+              <strong>Reconocimiento automatico del equipo</strong>
+              <span>Al elegir tu local, el PC lo recuerda hasta 180 dias incluso tras cortes de luz.</span>
+            </div>
+          </li>
+        </ul>
+
+        <div class="cuenta-trust-box">
+          <i data-lucide="store"></i>
+          <span>100% web · Multi-local · Reportes en Excel (.xlsx)</span>
         </div>
       </div>
 
-      <div class="auth-tabs" role="tablist">
-        <button type="button" class="auth-tab active" data-auth-tab="login">Iniciar sesion</button>
-        <button type="button" class="auth-tab" data-auth-tab="registro">Crear cuenta</button>
+      <section class="auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Iniciar sesion</button>
+          <button type="button" class="auth-tab" data-auth-tab="registro">Crear cuenta</button>
+        </div>
+
+        <form id="form-cuenta-login">
+          <div class="form-group">
+            <label class="form-label" for="login-email">Correo electronico</label>
+            <input class="form-input" id="login-email" type="email" required autocomplete="email" placeholder="nombre@correo.cl">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-pass">Contrasena</label>
+            <input class="form-input" id="login-pass" type="password" required autocomplete="current-password" placeholder="Tu contrasena">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;">
+            Entrar a mis locales
+          </button>
+        </form>
+
+        <form id="form-cuenta-registro" style="display:none;">
+          <div class="form-group">
+            <label class="form-label" for="reg-nombre">Tu nombre</label>
+            <input class="form-input" id="reg-nombre" type="text" required minlength="2" maxlength="120" placeholder="Ej: Maria Gonzalez">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Correo electronico</label>
+            <input class="form-input" id="reg-email" type="email" required autocomplete="email" placeholder="nombre@correo.cl">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-pass">Contrasena (min. 6 caracteres)</label>
+            <input class="form-input" id="reg-pass" type="password" required minlength="6" autocomplete="new-password" placeholder="Elige una contrasena">
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;">
+            Crear cuenta gratis
+          </button>
+        </form>
+
+        <p class="auth-note">
+          Al ingresar y seleccionar un local, este equipo quedara vinculado automaticamente para operar por PIN sin pedir tu contrasena en cada turno.
+        </p>
+      </section>
+    </main>
+
+    <footer class="cuenta-footer">
+      <div class="cuenta-footer-inner">
+        <span>StockBarrio · POS e Inventario para almacenes de barrio</span>
+        <div style="display:flex; gap:16px;">
+          <a href="/inicio" style="color:var(--text-muted); text-decoration:none;">Inicio</a>
+          <a href="/inicio#precios" style="color:var(--text-muted); text-decoration:none;">Precio</a>
+          <a href="/inicio#faq" style="color:var(--text-muted); text-decoration:none;">Preguntas frecuentes</a>
+        </div>
       </div>
-
-      <form id="form-cuenta-login">
-        <div class="form-group">
-          <label class="form-label" for="login-email">Correo electronico</label>
-          <input class="form-input" id="login-email" type="email" required autocomplete="email" placeholder="nombre@correo.cl">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="login-pass">Contrasena</label>
-          <input class="form-input" id="login-pass" type="password" required autocomplete="current-password" placeholder="Tu contrasena">
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;">
-          Entrar a mis locales
-        </button>
-      </form>
-
-      <form id="form-cuenta-registro" style="display:none;">
-        <div class="form-group">
-          <label class="form-label" for="reg-nombre">Tu nombre</label>
-          <input class="form-input" id="reg-nombre" type="text" required minlength="2" maxlength="120" placeholder="Ej: Maria Gonzalez">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="reg-email">Correo electronico</label>
-          <input class="form-input" id="reg-email" type="email" required autocomplete="email" placeholder="nombre@correo.cl">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="reg-pass">Contrasena (min. 6 caracteres)</label>
-          <input class="form-input" id="reg-pass" type="password" required minlength="6" autocomplete="new-password" placeholder="Elige una contrasena">
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:10px;">
-          Crear cuenta gratis
-        </button>
-      </form>
-
-      <p class="auth-note">
-        Al elegir un local, este equipo quedara recordado automaticamente incluso si se reinicia o hay un corte de luz.
-      </p>
-    </section>
-  </main>
+    </footer>
+  </div>
 
   <div id="toast-container" class="toast-container"></div>
 
@@ -151,14 +339,20 @@
       const formLogin = document.getElementById("form-cuenta-login");
       const formReg = document.getElementById("form-cuenta-registro");
 
+      function activarTab(mode) {
+        tabs.forEach((b) => b.classList.toggle("active", b.dataset.authTab === mode));
+        formLogin.style.display = mode === "login" ? "block" : "none";
+        formReg.style.display = mode === "registro" ? "block" : "none";
+      }
+
       tabs.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const mode = btn.dataset.authTab;
-          tabs.forEach((b) => b.classList.toggle("active", b === btn));
-          formLogin.style.display = mode === "login" ? "block" : "none";
-          formReg.style.display = mode === "registro" ? "block" : "none";
-        });
+        btn.addEventListener("click", () => activarTab(btn.dataset.authTab));
       });
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("tab") === "registro") {
+        activarTab("registro");
+      }
 
       formLogin.addEventListener("submit", async (e) => {
         e.preventDefault();

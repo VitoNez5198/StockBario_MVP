@@ -66,6 +66,11 @@ def _get_linked_store(db: Session, token: str | None) -> Almacen | None:
     )
 
 
+@router.get("/inicio", response_class=HTMLResponse)
+def landing_page(request: Request):
+    return templates.TemplateResponse(request, "landing.html", {})
+
+
 @router.get("/cuenta", response_class=HTMLResponse)
 def cuenta_page(
     request: Request,
