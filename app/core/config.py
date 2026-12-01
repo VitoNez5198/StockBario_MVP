@@ -18,6 +18,13 @@ class Settings(BaseSettings):
     default_admin_user: str = "admin"
     default_admin_pin: str = "1234"
 
+    max_cuentas_totales: int = 50
+    max_locales_por_cuenta: int = 5
+    rate_limit_registro_max: int = 5
+    rate_limit_registro_window_seconds: int = 900
+    rate_limit_login_max: int = 15
+    rate_limit_login_window_seconds: int = 300
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

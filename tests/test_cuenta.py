@@ -2,10 +2,13 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
+from app.core.config import get_settings
+from app.core.rate_limit import clear_rate_limits
 from app.main import app
 
 
 def test_registro_cuenta_locales_y_aislamiento_multilocal():
+    clear_rate_limits()
     sufijo = uuid4().hex[:6]
     email = f"dueno_{sufijo}@test.cl"
 
@@ -148,3 +151,57 @@ def test_registro_cuenta_locales_y_aislamiento_multilocal():
         assert res_landing.status_code == 200
         assert "Plan Total Minimarket" in res_landing.text
         assert "$14.990" in res_landing.text
+
+
+def test_rate_limit_registro_y_tope_locales():
+    clear_rate_limits()
+    settings = get_settings()
+    ip_prueba = {"x-forwarded-for": "198.51.100.42"}
+
+    try:
+        with TestClient(app) as client:
+            for i in range(settings.rate_limit_registro_max):
+                res = client.post(
+                    "/api/v1/cuenta/registro",
+                    headers=ip_prueba,
+                    json={
+                        "nombre": f"Usuario {i}",
+                        "email": f"rl_{i}_{uuid4().hex[:6]}@test.cl",
+                        "password": "clave-segura-123",
+                    },
+                )
+                assert res.status_code == 201
+
+            res_bloqueado = client.post(
+                "/api/v1/cuenta/registro",
+                headers=ip_prueba,
+                json={
+                    "nombre": "Bot Extra",
+                    "email": f"rl_extra_{uuid4().hex[:6]}@test.cl",
+                    "password": "clave-segura-123",
+                },
+            )
+            assert res_bloqueado.status_code == 429
+
+            for j in range(settings.max_locales_por_cuenta):
+                res_loc = client.post(
+                    "/api/v1/cuenta/locales",
+                    json={
+                        "nombre": f"Local {j}",
+                        "admin_nombre": f"Admin {j}",
+                        "admin_pin": "1234",
+                    },
+                )
+                assert res_loc.status_code == 201
+
+            res_loc_extra = client.post(
+                "/api/v1/cuenta/locales",
+                json={
+                    "nombre": "Local Extra",
+                    "admin_nombre": "Admin Extra",
+                    "admin_pin": "1234",
+                },
+            )
+            assert res_loc_extra.status_code == 400
+    finally:
+        clear_rate_limits()

@@ -1,9 +1,10 @@
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.rate_limit import check_rate_limit
 from app.core.security import (
     ACCOUNT_COOKIE_NAME,
     PERSISTENT_COOKIE_MAX_AGE,
@@ -76,9 +77,24 @@ def _set_store_cookie(response: Response, almacen_id: int) -> None:
 @router.post("/registro", response_model=CuentaPublica, status_code=status.HTTP_201_CREATED)
 def registrar_cuenta(
     data: RegistroCuentaRequest,
+    request: Request,
     response: Response,
     db: Session = Depends(get_db),
 ):
+    settings = get_settings()
+    check_rate_limit(
+        request,
+        bucket="cuenta_registro",
+        max_requests=settings.rate_limit_registro_max,
+        window_seconds=settings.rate_limit_registro_window_seconds,
+        detail="Demasiados intentos de registro. Intenta nuevamente en unos minutos.",
+    )
+    total_cuentas = db.scalar(select(func.count(Cuenta.id))) or 0
+    if settings.max_cuentas_totales > 0 and total_cuentas >= settings.max_cuentas_totales:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Se alcanzo el limite maximo de cuentas permitidas en este entorno.",
+        )
     existente = db.scalar(select(Cuenta).where(Cuenta.email == data.email))
     if existente:
         raise HTTPException(
@@ -103,9 +119,18 @@ def registrar_cuenta(
 @router.post("/login", response_model=CuentaPublica)
 def login_cuenta(
     data: LoginCuentaRequest,
+    request: Request,
     response: Response,
     db: Session = Depends(get_db),
 ):
+    settings = get_settings()
+    check_rate_limit(
+        request,
+        bucket="cuenta_login",
+        max_requests=settings.rate_limit_login_max,
+        window_seconds=settings.rate_limit_login_window_seconds,
+        detail="Demasiados intentos de inicio de sesion. Espera unos minutos.",
+    )
     cuenta = db.scalar(
         select(Cuenta).where(Cuenta.email == data.email, Cuenta.activo.is_(True))
     )
@@ -169,6 +194,22 @@ def crear_local(
     cuenta: Cuenta = Depends(_require_cuenta),
     db: Session = Depends(get_db),
 ):
+    settings = get_settings()
+    locales_actuales = (
+        db.scalar(
+            select(func.count(Almacen.id)).where(
+                Almacen.cuenta_id == cuenta.id,
+                Almacen.activo.is_(True),
+            )
+        )
+        or 0
+    )
+    if settings.max_locales_por_cuenta > 0 and locales_actuales >= settings.max_locales_por_cuenta:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Alcanzaste el limite de {settings.max_locales_por_cuenta} locales por cuenta.",
+        )
+
     local = Almacen(
         cuenta_id=cuenta.id,
         nombre=data.nombre,

@@ -186,9 +186,9 @@ html.no-sidebar-transition .main-area {
 .brand-icon {
   width: 32px;
   height: 32px;
-  border-radius: 6px;
-  background: var(--brand);
-  color: var(--brand-ink);
+  border-radius: 9px;
+  background: linear-gradient(90deg, #1d4ed8 0%, #0891b2 55%, #06b6d4 100%);
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -197,6 +197,7 @@ html.no-sidebar-transition .main-area {
   font-weight: 700;
   font-size: 13.5px;
   letter-spacing: -0.02em;
+  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.25);
 }
 
 .brand-text {
