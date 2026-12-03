@@ -178,8 +178,122 @@ def _seed_catalogo_inicial(db: Session, almacen_id: int) -> None:
             stock_minimo=Decimal("8"),
             fecha_vencimiento=hoy + timedelta(days=120),
         ),
+        Producto(
+            almacen_id=almacen_id,
+            categoria_id=cat_lac.id,
+            proveedor_id=prov_soprole.id,
+            codigo_barras="7802900006314",
+            nombre="Jamon Pavo Cocido 200g",
+            unidad="PAQ",
+            precio_costo=1650,
+            precio_venta=2490,
+            stock_actual=Decimal("7"),
+            stock_minimo=Decimal("4"),
+            fecha_vencimiento=hoy + timedelta(days=2),
+        ),
+        Producto(
+            almacen_id=almacen_id,
+            categoria_id=cat_pan.id,
+            proveedor_id=prov_central.id,
+            codigo_barras="7801900009129",
+            nombre="Fideos Tallarines 400g",
+            unidad="UN",
+            precio_costo=720,
+            precio_venta=1150,
+            stock_actual=Decimal("0"),
+            stock_minimo=Decimal("8"),
+            fecha_vencimiento=None,
+        ),
     ]
     db.add_all(productos)
+
+
+def _refrescar_catalogo_demo(db: Session, almacen_id: int) -> None:
+    """Mantiene fechas relativas a hoy y asegura productos demo clave en el local principal."""
+    hoy = date.today()
+
+    cat_lac_id = db.scalar(
+        select(Categoria.id).where(Categoria.almacen_id == almacen_id, Categoria.nombre == "Lacteos")
+    )
+    cat_pan_id = db.scalar(
+        select(Categoria.id).where(Categoria.almacen_id == almacen_id, Categoria.nombre == "Panaderia")
+    )
+    prov_soprole_id = db.scalar(
+        select(Proveedor.id).where(Proveedor.almacen_id == almacen_id, Proveedor.nombre == "Soprole")
+    )
+    prov_central_id = db.scalar(
+        select(Proveedor.id).where(
+            Proveedor.almacen_id == almacen_id, Proveedor.nombre == "Distribuidora Central"
+        )
+    )
+
+    faltantes = [
+        Producto(
+            almacen_id=almacen_id,
+            categoria_id=cat_lac_id,
+            proveedor_id=prov_soprole_id,
+            codigo_barras="7802900006314",
+            nombre="Jamon Pavo Cocido 200g",
+            unidad="PAQ",
+            precio_costo=1650,
+            precio_venta=2490,
+            stock_actual=Decimal("7"),
+            stock_minimo=Decimal("4"),
+            fecha_vencimiento=hoy + timedelta(days=2),
+        ),
+        Producto(
+            almacen_id=almacen_id,
+            categoria_id=cat_pan_id,
+            proveedor_id=prov_central_id,
+            codigo_barras="7801900009129",
+            nombre="Fideos Tallarines 400g",
+            unidad="UN",
+            precio_costo=720,
+            precio_venta=1150,
+            stock_actual=Decimal("0"),
+            stock_minimo=Decimal("8"),
+            fecha_vencimiento=None,
+        ),
+    ]
+    for prod_faltante in faltantes:
+        existe = db.scalar(
+            select(Producto.id).where(
+                Producto.almacen_id == almacen_id,
+                Producto.codigo_barras == prod_faltante.codigo_barras,
+            )
+        )
+        if existe is None:
+            db.add(prod_faltante)
+    db.flush()
+
+    fechas_demo = {
+        "7802900001012": hoy + timedelta(days=35),
+        "7801610001918": hoy + timedelta(days=90),
+        "7801610004513": hoy + timedelta(days=120),
+        "7802900002057": hoy + timedelta(days=4),
+        "7802900006314": hoy + timedelta(days=2),
+        "7802900004884": hoy - timedelta(days=2),
+    }
+
+    productos_demo = db.scalars(
+        select(Producto).where(
+            Producto.almacen_id == almacen_id,
+            Producto.codigo_barras.in_(list(fechas_demo.keys())),
+        )
+    ).all()
+
+    for prod in productos_demo:
+        nueva_fecha = fechas_demo[prod.codigo_barras]
+        prod.fecha_vencimiento = nueva_fecha
+        if prod.codigo_barras == "7802900002057":
+            prod.precio_oferta = 290
+            prod.oferta_hasta = hoy + timedelta(days=4)
+
+        lotes = db.scalars(
+            select(LoteProducto).where(LoteProducto.producto_id == prod.id)
+        ).all()
+        if len(lotes) == 1:
+            lotes[0].fecha_vencimiento = nueva_fecha
 
 
 def _sync_lotes_iniciales(db: Session) -> None:
@@ -300,6 +414,7 @@ def init_db() -> None:
             db.add(cajero)
 
         _seed_catalogo_inicial(db, almacen.id)
+        _refrescar_catalogo_demo(db, almacen.id)
         _seed_clientes_iniciales(db, almacen.id)
         db.flush()
         _sync_lotes_iniciales(db)
